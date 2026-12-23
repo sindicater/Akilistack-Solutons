@@ -37,7 +37,7 @@ If the site moves to its own domain, build with `SITE_URL=https://your-domain np
 ## Presenting
 
 - **Ctrl K** (⌘K on a Mac) jumps to any page, section or contact option.
-- On service pages: **→** next card, **←** back, **S** shuffle, **P** play by itself, **1–5** pick a deck, **M** sound.
+- On service pages: **→** next card, **←** back, **S** shuffle, **P** play by itself, **1–7** pick a deck, **M** sound.
 
 ## Branding
 

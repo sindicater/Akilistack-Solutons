@@ -5,6 +5,8 @@ import health from '../scenes/workflows/health.svelte'
 import school from '../scenes/workflows/school.svelte'
 import buying from '../scenes/workflows/buying.svelte'
 import delivery from '../scenes/workflows/delivery.svelte'
+import hr from '../scenes/workflows/hr.svelte'
+import finance from '../scenes/workflows/finance.svelte'
 
 const chapters = [
   {
@@ -61,6 +63,28 @@ const chapters = [
       { name: 'Dispatch', icon: 'fa-route', kind: 'Driver', desc: 'The driver gets the route, and the office sees the van move.' },
       { name: 'Proof of delivery', icon: 'fa-signature', kind: 'Customer', desc: 'Signed on the driver’s phone and filed in seconds.' }
     ]
+  },
+  {
+    id: 'hr', c: '#ffb0c4', card: '#a02a55', cues: ['paper', 'pop', 'stamp', 'coins', 'clap'], icon: 'fa-people-group', name: 'HR',
+    line: 'Somebody good has applied. Let us not lose the letter.',
+    done: 'Hired, signed and paid, on one staff record.',
+    cards: [
+      { name: 'Application', icon: 'fa-file-lines', kind: 'Applicant', desc: 'Every application lands in one list. None is lost in an inbox.' },
+      { name: 'Interview', icon: 'fa-comments', kind: 'HR team', desc: 'The panel scores in one place, so the choice is easy to explain.' },
+      { name: 'Contract', icon: 'fa-file-signature', kind: 'HR manager', desc: 'Signed once. The staff file and the staff number open by themselves.' },
+      { name: 'First pay', icon: 'fa-money-bill-wave', kind: 'Payroll', desc: 'Days worked and leave are already counted, so pay is right the first time.' }
+    ]
+  },
+  {
+    id: 'finance', c: '#a9c0d6', card: '#2f4a66', cues: ['printer', 'marker', 'coins', 'ding', 'chime'], icon: 'fa-coins', name: 'Finance',
+    line: 'The month is ending and the books must agree.',
+    done: 'Checked, paid and balanced. Nobody stayed late.',
+    cards: [
+      { name: 'Invoice', icon: 'fa-file-invoice-dollar', kind: 'Supplier', desc: 'Each bill is recorded once, with its date and the person who owns it.' },
+      { name: 'Matching', icon: 'fa-list-check', kind: 'Accounts', desc: 'Order, delivery and bill are compared. If they differ, it stops here.' },
+      { name: 'Payment', icon: 'fa-money-bill-transfer', kind: 'Finance manager', desc: 'Approved by the right person, paid, and posted to the ledger.' },
+      { name: 'Report', icon: 'fa-chart-line', kind: 'Director', desc: 'The month closes on time, and the figures are ready to read.' }
+    ]
   }
 ]
 
@@ -68,6 +92,6 @@ const chapters = [
 export default {
   opening,
   openingProps: { flows: chapters },
-  scenes: { engineering, health, school, buying, delivery },
+  scenes: { engineering, health, school, buying, delivery, hr, finance },
   chapters
 }

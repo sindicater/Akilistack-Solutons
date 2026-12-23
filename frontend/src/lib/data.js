@@ -24,7 +24,7 @@ export const topic = writable('')
 export const services = [
   { icon: 'fa-headset', title: 'ICT Service Management', slug: 'ict-service-management', short: 'ICT support', desc: 'Helpdesk, ticketing, SLAs, asset and knowledge management — one platform that keeps your whole organisation supported.' },
   { icon: 'fa-shield-halved', title: 'Cybersecurity', slug: 'cybersecurity', short: 'Cybersecurity', desc: 'Threat monitoring, firewall and traffic analysis, security operations and audits that keep your systems and data safe.' },
-  { icon: 'fa-diagram-project', title: 'System Workflows', slug: 'workflows', short: 'Workflows', desc: 'Pick your kind of work, from health and engineering to schools and deliveries, and see the system we would build around it.' },
+  { icon: 'fa-diagram-project', title: 'Workflows/ERPs', slug: 'workflows', short: 'Workflows/ERPs', desc: 'Health, engineering, schools, purchasing, deliveries, HR or finance: pick your kind of work and see the system we would build around it.' },
   { icon: 'fa-network-wired', title: 'Network & Infrastructure', slug: 'network', short: 'Network', desc: 'Live monitoring of switches, servers, firewalls and UPS, with instant alerts and infrastructure health dashboards.' },
   { icon: 'fa-code', title: 'Software Development', slug: 'software', short: 'Software', desc: 'Web, mobile and desktop applications, and the APIs behind them — ready-made, plug-and-play products delivered fast and built to scale.' },
   { icon: 'fa-chart-line', title: 'Reports & Command Centre', slug: 'command-centre', short: 'Command centre', desc: 'Evidence-based dashboards for planning, budgeting and governance, with a single command view of operations.' }

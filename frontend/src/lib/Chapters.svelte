@@ -152,7 +152,7 @@
   <div class="wrap">
     <div class="head"><h2 class="title">{heading}</h2><p class="lead">{intro}</p></div>
 
-    <div class="piles" class:split style="--n:{chapters.length}" role="group" aria-label="Chapters">
+    <div class="piles" class:split class:many={chapters.length > 5} style="--n:{chapters.length}" role="group" aria-label="Chapters">
       {#each chapters as c, i}
         <button type="button" class="pile" class:now={i === at} aria-pressed={i === at} style="--c:{c.c}; --k:{c.card}; --from:{((chapters.length - 1) / 2 - i) * 100}%; --tilt:{(i - (chapters.length - 1) / 2) * 5}deg" on:click={() => byHand(() => open(i))}>
           <i class="fa-solid {seen[i].every(Boolean) ? 'fa-check' : c.icon}" aria-hidden="true"></i>
@@ -249,6 +249,10 @@
   /* Leaves the bottom middle free for the sound button */
   @media (min-width: 1024px) { .foot { flex-wrap: nowrap; justify-content: space-between; } .foot .muted { width: calc(50% - 8.5rem); text-align: right; } }
 
+  /* Seven decks: two even rows on a phone, and room for the names on a tablet or small laptop. */
+  @media (max-width: 767px) { .piles.many { grid-template-columns: repeat(4, minmax(0, 1fr)); } .piles.many .pile { font-size: .7rem; } }
+  @media (min-width: 1024px) and (max-width: 1199px) { .piles.many { gap: .7rem; } .piles.many .pile { gap: .4rem; font-size: .82rem; } }
+  @media (min-width: 768px) and (max-width: 1023px) { .piles.many .pile { flex-direction: column; gap: .4rem; font-size: .8rem; } .piles.many { gap: .7rem; } }
   @media (min-width: 768px) { .pile { flex-direction: row; justify-content: center; gap: .65rem; font-size: .95rem; } .piles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1rem; } }
   @media (min-width: 1024px) {
     /* Tight enough for the scene, cards and buttons to share one laptop screen. */

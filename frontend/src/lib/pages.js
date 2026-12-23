@@ -48,7 +48,7 @@ export const pages = {
   },
   workflows: {
     title: 'Pick a workflow.\nWe build it.',
-    lead: 'All work moves in steps, from one person to the next. We turn those steps into one system, whether you build bridges, run a school or treat patients.',
+    lead: 'All work moves in steps, from one person to the next. We turn those steps into one system, whether you treat patients, run a school or pay a thousand staff.',
     cta: 'Tell us your workflow',
     workTitle: 'What every workflow gets',
     work: [
@@ -58,8 +58,8 @@ export const pages = {
       ['fa-clipboard-check', 'A record of everything', 'Every change carries a name and a time, ready for review.']
     ],
     deckTitle: 'Pick a workflow',
-    deckIntro: 'Five kinds of work, each in four steps. Choose the one closest to yours and watch it move.',
-    deckCta: 'See all five',
+    deckIntro: 'Seven kinds of work, each in four steps. Choose the one closest to yours and watch it move.',
+    deckCta: 'See all seven',
     note: 'Yours is not here? We build it around you.'
   },
   software: {

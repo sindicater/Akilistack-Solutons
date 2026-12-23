@@ -1,0 +1,24 @@
+<script>
+  import Person from '../Person.svelte'
+  import Limb from '../Limb.svelte'
+  export let on
+  $: done = on.every(Boolean)
+</script>
+
+<rect x="-100" y="-100" width="1000" height="900" fill="#ffe9f0" /><rect x="-100" y="420" width="1000" height="120" fill="#fbd3e0" /><path d="M-100 540H900V800H-100z" fill="#c98aa3" />
+<!-- 1 The application -->
+<g data-sound="paper" class="a-in" class:on={on[0]} style="--y:-70px"><rect x="40" y="52" width="176" height="200" rx="8" fill="#fff" stroke="#a02a55" stroke-width="5" /><rect x="56" y="70" width="54" height="62" rx="5" fill="#fbd3e0" /><circle cx="83" cy="92" r="12" fill="#6b3f26" /><path d="M62 132q2-26 21-26t21 26z" fill="#1f7a6d" /><text class="t" x="122" y="92" font-size="19" fill="#4d1229">Faith</text><text class="t" x="122" y="114" font-size="14" fill="#8a5268">Applicant</text><path d="M56 156H196M56 176H196M56 196H164" stroke="#f3c9d8" stroke-width="8" stroke-linecap="round" /><rect x="56" y="212" width="86" height="26" rx="13" fill="#1f8a4c" /><text class="t" x="99" y="231" text-anchor="middle" font-size="14" fill="#fff">Received</text></g>
+<!-- 2 The interview -->
+<g data-sound="pop" class="a-pop" class:on={on[1]}><path d="M262 64H414A12 12 0 0 1 426 76V130A12 12 0 0 1 414 142H300L272 170V142H262A12 12 0 0 1 250 130V76A12 12 0 0 1 262 64z" fill="#fff" stroke="#a02a55" stroke-width="5" /><text class="t" x="338" y="98" text-anchor="middle" font-size="18" fill="#4d1229">Tell us about</text><text class="t" x="338" y="122" text-anchor="middle" font-size="18" fill="#4d1229">your work</text></g>
+<g data-sound="pop" class="a-pop" class:on={on[1]} style="transition-delay:.2s"><path d="M404 178H536A12 12 0 0 1 548 190V262A12 12 0 0 1 536 274H534V302L506 274H404A12 12 0 0 1 392 262V190A12 12 0 0 1 404 178z" fill="#a02a55" />{#each [204, 228, 252] as y, i}<path d="M408 {y}l6 6 11-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M438 {y}h{[90, 70, 82][i]}" stroke="#ffb0c4" stroke-width="7" stroke-linecap="round" />{/each}</g>
+<!-- 4 The first pay -->
+<g data-sound="phone" class="a-in" class:on={on[3]} style="--x:120px"><rect x="614" y="34" width="162" height="162" rx="20" fill="#16202e" /><rect x="624" y="48" width="142" height="134" rx="8" fill="#fff" /><circle cx="695" cy="82" r="22" fill="#d5f3d9" /><path d="M684 82l8 9 15-18" fill="none" stroke="#1f8a4c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><text class="t" x="695" y="132" text-anchor="middle" font-size="18" fill="#4d1229">Salary paid</text><text class="t" x="695" y="154" text-anchor="middle" font-size="14" fill="#8a5268">On the right day</text></g>
+<!-- HR officer, behind the desk -->
+<g data-sound="steps" transform="translate(212 566)"><Person top="#a02a55" legs="#25303f" hair="bun" skin="#6b3f26"><Limb d="M-8 -224-34 -184-6 -160" hand={[0, -158]} sleeve="#a02a55" skin="#6b3f26" />{#if on[2]}<Limb d="M12 -228 48 -196 82 -184" hand={[90, -182]} sleeve="#a02a55" skin="#6b3f26" />{:else}<Limb d="M12 -228 50 -222 74 -252" hand={[78, -260]} sleeve="#a02a55" skin="#6b3f26" />{/if}</Person></g>
+<!-- The desk and 3 the contract -->
+<path d="M262 402H520V422H262zM282 422h14v122h-14zM486 422h14v122h-14z" fill="#8a5a2b" />
+<g data-sound="stamp" class="a-pop" class:on={on[2]}><path d="M322 400l16-92h116l16 92z" fill="#fff" stroke="#a02a55" stroke-width="4" stroke-linejoin="round" /><text class="t" x="396" y="332" text-anchor="middle" font-size="17" fill="#4d1229">Contract</text><path d="M350 346h92M347 360h98" stroke="#f3c9d8" stroke-width="6" stroke-linecap="round" /><path class="a-draw" class:on={on[2]} pathLength="100" d="M352 386q10-22 16-14t-6 14q16-20 22-10t2 8q14-16 20-6t6 6q12-8 28-6" style="stroke:#1f4f9c;stroke-width:4;stroke-linecap:round;transition-duration:.9s;transition-delay:.2s" /></g>
+<!-- Faith, who gets the job -->
+<g data-sound="steps" transform="translate(602 566) scale(-1 1)"><Person top="#1f7a6d" legs="#2d1f57" hair="afro" skin="#6b3f26" happy={on[1]}>
+  <g class="a-pop" class:on={on[2]} style="transition-delay:.35s"><path d="M-6 -236L4 -196 16 -236" fill="none" stroke="#ffc65c" stroke-width="5" /><rect x="-10" y="-198" width="28" height="36" rx="4" fill="#fff" stroke="#a02a55" stroke-width="3" /><circle cx="4" cy="-185" r="6" fill="#6b3f26" /><path d="M-4 -170h16" stroke="#a02a55" stroke-width="4" /></g>
+  {#if done}<Limb d="M-8 -224-44 -254-42 -300" hand={[-41, -308]} sleeve="#1f7a6d" skin="#6b3f26" /><Limb d="M12 -228 52 -254 54 -300" hand={[54, -308]} sleeve="#1f7a6d" skin="#6b3f26" />{:else}<Limb d="M-8 -224-36 -182-16 -150" hand={[-12, -146]} sleeve="#1f7a6d" skin="#6b3f26" /><Limb d="M12 -228 44 -192 {on[2] ? '78 -186' : '58 -168'}" hand={on[2] ? [86, -184] : [64, -164]} sleeve="#1f7a6d" skin="#6b3f26" />{/if}</Person></g>
