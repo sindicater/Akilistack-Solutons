@@ -1,0 +1,200 @@
+<script>
+  import { onDestroy, tick } from 'svelte'
+  import SoundButton from './SoundButton.svelte'
+  import { play as sound } from './sound.js'
+
+  // The fanned deck used on every service page. The parent decides what happens around it.
+  export let cards
+  export let order = cards.map((_, i) => i) // order[0] is the top card
+  export let faceUp = false
+  export let busy = false
+  export let hover = false
+  export let calm = false
+  export let playing = true
+  export let waiting = false // squared up and face down, until somebody starts it
+  export let last = false // every card is out, so the next one is a new deck
+  export let fill = false // stretch to the height beside it
+  export let onuse = () => {} // someone touched the deck
+  export let onnext = () => next()
+  export let onshuffle = () => shuffle()
+  export let ontoggle = () => {}
+
+  let split = false // the two halves of the deck are pulled apart
+  let leaving = null
+  let dragX = 0
+  let side = 1 // which way the last card was thrown
+  let dragStart = null
+  let alive = true
+  onDestroy(() => (alive = false))
+
+  $: top = cards[order[0]]
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const lift = (list, id) => (id === undefined ? list : [id, ...list.filter((x) => x !== id)])
+
+  function mixed(list) {
+    const a = [...list]
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]]
+    }
+    // Always finish on a different top card, so a shuffle visibly changes something.
+    return a[0] === list[0] ? [...a.slice(1), a[0]] : a
+  }
+
+  // `pick` puts one card on top, `settle` fixes the whole order, and `swap` runs while
+  // the cards are face down, so the parent can change what is printed on them.
+  export async function shuffle({ pick, settle, swap, rounds = 2 } = {}) {
+    if (busy) return
+    busy = true
+    dragX = 0
+    sound('shuffle')
+    const showing = faceUp
+    faceUp = false
+    if (showing && !calm) await wait(110)
+    for (let i = 0; i < (calm ? 1 : rounds) && alive; i++) {
+      if (!calm) { split = true; await wait(120) }
+      if (i === 0 && swap) { swap(); await tick() }
+      order = settle && (calm || i === rounds - 1) ? settle : lift(mixed(order), pick) // cards change depth while apart, then riffle back together
+      await tick()
+      if (!calm) { split = false; await wait(120) }
+    }
+    if (!alive) return
+    faceUp = true
+    busy = false
+  }
+
+  // Turn the cards face down and square them up, ready to be started.
+  export async function rest(swap) {
+    if (busy) return
+    busy = true
+    dragX = 0
+    sound('flip')
+    faceUp = false
+    if (!calm) await wait(170)
+    swap()
+    order = cards.map((_, i) => i)
+    busy = false
+  }
+
+  export async function next() {
+    if (busy) return
+    sound('flip')
+    if (calm) { order = [...order.slice(1), order[0]]; return }
+    busy = true
+    leaving = { id: order[0], dir: side }
+    side = 1
+    await wait(100)
+    order = [...order.slice(1), order[0]]
+    leaving = null
+    busy = false
+  }
+
+  export function back() {
+    if (busy) return
+    sound('flip')
+    order = [order[order.length - 1], ...order.slice(0, -1)]
+  }
+
+  export function show(id) {
+    if (busy || order[0] === id) return
+    sound('flip')
+    order = lift(order, id)
+  }
+
+  function position(id, order, split, leaving, dragX, waiting) {
+    const depth = order.indexOf(id)
+    if (leaving?.id === id) return `transform: translateX(${leaving.dir * 115}%) rotate(${leaving.dir * 14}deg); z-index: 50`
+    if (split) {
+      const side = depth % 2 ? 1 : -1
+      return `transform: translate(${side * 56}%, ${depth * -3}px) rotate(${side * (5 + depth)}deg); z-index: ${20 - depth}; transition-delay: ${depth * 4}ms`
+    }
+    if (depth === 0) return `transform: translateX(${dragX}px) rotate(${dragX / 22}deg); z-index: 20`
+    if (waiting) return `transform: translate(${depth * 3}px, ${depth * 3}px); z-index: ${20 - depth}`
+    // The rest of the deck fans out slightly behind the top card.
+    const d = Math.min(depth, 4)
+    return `transform: translate(${d * 9}px, ${d * -5}px) rotate(${d * 2.6}deg); z-index: ${20 - depth}`
+  }
+
+  function down(e) {
+    onuse()
+    if (busy) return
+    dragStart = e.clientX
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  function move(e) { if (dragStart !== null) dragX = e.clientX - dragStart }
+  function up() {
+    if (dragStart === null) return
+    dragStart = null
+    // A tap or a decent swipe moves on; a small nudge springs back.
+    side = dragX < -6 ? -1 : 1
+    if (Math.abs(dragX) < 6 || Math.abs(dragX) > 60) onnext()
+    dragX = 0
+  }
+  function cancel() { dragStart = null; dragX = 0 }
+</script>
+
+<div class="table" class:fill>
+  <slot />
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <div class="deck" class:dragging={dragStart !== null} aria-hidden="true" on:pointerenter={(e) => (hover = e.pointerType === 'mouse')} on:pointerleave={() => (hover = false)} on:pointerdown={down} on:pointermove={move} on:pointerup={up} on:pointercancel={cancel}>
+    {#each cards as c, id (id)}
+      <div class="card3d" style={position(id, order, split, leaving, dragX, waiting)}>
+        <div class="inner" class:up={faceUp && (order[0] === id || leaving?.id === id)}>
+          <div class="face front">
+            <span class="corner">{#if c.logo}<img src={c.logo} alt="" draggable="false" />{:else}<i class="fa-solid {c.icon}"></i>{/if}</span>
+            <span class="art">{#if c.logo}<img src={c.logo} alt="" draggable="false" />{:else}<i class="fa-solid {c.icon}"></i>{/if}</span>
+            <span class="name">{c.name}</span>
+            <span class="kind">{c.kind}</span>
+            <span class="desc">{c.desc}</span>
+          </div>
+          <div class="face back"><img src="/logo-mark-white.webp" alt="" draggable="false" /></div>
+        </div>
+      </div>
+    {/each}
+  </div>
+  <p class="sr-only" aria-live={playing ? 'off' : 'polite'}>{faceUp ? `${top.name}. ${top.kind}. ${top.desc}` : waiting ? 'The deck is ready to start' : 'Shuffling'}</p>
+  <div class="controls">
+    {#if waiting}<button type="button" class="ctl start" on:click={() => { onuse(); onnext() }}><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Shuffle and start</button>
+    {:else}
+    <button type="button" class="ctl" on:click={() => { onuse(); onshuffle() }}><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Shuffle</button>
+    <button type="button" class="ctl" on:click={() => { onuse(); onnext() }}>Next {last ? 'deck' : 'card'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+    {/if}
+    <button type="button" class="ctl icon" aria-label={playing ? 'Pause the cards' : 'Let the cards play by themselves'} title={playing ? 'Pause (P)' : 'Play by itself (P)'} on:click={ontoggle}><i class="fa-solid {playing ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i></button>
+    <SoundButton />
+  </div>
+</div>
+
+<style>
+  .table { border-radius: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 1.75rem; padding: 3.75rem 1rem 2rem; overflow: hidden; background: var(--panel); }
+  .deck { position: relative; width: 210px; height: 300px; perspective: 1100px; cursor: pointer; touch-action: pan-y; user-select: none; }
+  .card3d { position: absolute; inset: 0; transition: transform .13s cubic-bezier(.3, .7, .3, 1); }
+  .dragging .card3d { transition: none; }
+  .inner { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .18s cubic-bezier(.3, .7, .3, 1); }
+  .inner.up { transform: none; }
+  .face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 22px -10px rgba(0, 0, 0, .55); }
+
+  /* Card faces stay white in both themes, like real cards, so logos keep their colours. */
+  .front { display: flex; flex-direction: column; align-items: center; padding: 1rem 1.1rem 1.2rem; background: #fff; color: #0b2545; text-align: center; }
+  .corner { align-self: flex-start; font-size: 1rem; line-height: 1; color: var(--card); }
+  .corner img { width: 1.15rem; height: 1.15rem; object-fit: contain; }
+  .art { flex: 1; display: grid; place-items: center; font-size: 3.6rem; color: var(--card); }
+  .art img { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+  .name { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+  .kind { margin-top: .2rem; font-size: .82rem; font-weight: 600; color: var(--card); }
+  .desc { margin-top: .55rem; min-height: 4.2em; font-size: .84rem; line-height: 1.4; color: #506275; }
+
+  .back { display: grid; place-items: center; transform: rotateY(180deg); border: 7px solid #fff; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0v8.1M0 16.2l14-8.1 14 8.1M0 16.2v16.1l14 8.1 14-8.1V16.2M14 40.4v8.1' fill='none' stroke='%23fff' stroke-opacity='.28'/%3E%3C/svg%3E") center; }
+  .back img { width: 5rem; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+  .table :global(.ctl) { display: inline-flex; align-items: center; gap: .55rem; padding: .65rem 1.1rem; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; color: #fff; font-size: .94rem; font-weight: 600; transition: border-color .18s, background-color .18s; }
+  .table :global(.ctl:hover) { border-color: #fff; background: rgba(255, 255, 255, .08); }
+  .table .start, .table .start:hover { border-color: #fff; background: #fff; color: #17120d; }
+  .table :global(.icon) { width: 2.9rem; justify-content: center; padding-inline: 0; }
+  .fill { height: 100%; justify-content: center; }
+  .table :focus-visible { outline-color: #fff; }
+
+  @media (min-width: 800px) {
+    .deck { width: 236px; height: 334px; }
+  }
+</style>

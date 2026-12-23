@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f4f8f9;
+  --surface: #ffffff;
+  --line: #dfe8ec;
+  --line-strong: #c3d1d8;
+  --ink: #0b2545;
+  --muted: #506275;
+  --accent: #0c7c75;
+  --accent-soft: #e4f4f2;
+  --btn: #0c7c75;
+  --btn-hover: #0a6660;
+  --btn-ink: #ffffff;
+  --panel: #0b2545;
+  --foot: #081a33;
+  --card: #0c7c75;
+  --panel-line: rgba(255, 255, 255, .14);
+  --shadow: 0 1px 2px rgba(11, 37, 69, .05), 0 12px 32px -12px rgba(11, 37, 69, .14);
+  --cell: #d8e9e6;
+  --cell-line: #ffffff;
+}
+.dark {
+  --bg: #0d1b15;
+  --bg-alt: #11231b;
+  --surface: #162a20;
+  --line: #264234;
+  --line-strong: #3b5e4b;
+  --ink: #f0f7f2;
+  --muted: #b1c6b7;
+  --accent: #82dfaa;
+  --accent-soft: rgba(83, 186, 119, .16);
+  --btn: #3db87b;
+  --btn-hover: #62d394;
+  --btn-ink: #06170d;
+  --panel: #16301f;
+  --foot: #09140f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 14px 32px -12px rgba(0, 0, 0, .5);
+  --cell: #1a3023;
+  --cell-line: #0d1b15;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body { @apply font-sans antialiased; background: var(--bg); color: var(--ink); }
+  section[id] { scroll-margin-top: 4.5rem; }
+  ::selection { background: rgba(19, 168, 158, .28); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-6 lg:px-8; }
+  .section { @apply py-20 lg:py-28; }
+  .band { background: var(--bg-alt); border-block: 1px solid var(--line); }
+  .muted { color: var(--muted); }
+  .accent { color: var(--accent); }
+
+  .title { font-family: var(--display, inherit); font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 700; line-height: 1.12; letter-spacing: -.032em; text-wrap: balance; }
+  .lead { @apply mt-4 text-base sm:text-lg; max-width: 58ch; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+  .card-title { font-size: 1.125rem; font-weight: 650; line-height: 1.35; letter-spacing: -.015em; }
+  .card-copy { @apply mt-2 text-[.95rem]; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-lg px-6 py-3 font-semibold; border: 1px solid transparent; transition: background-color .18s, border-color .18s, transform .18s; }
+  .btn:active { transform: translateY(1px); }
+  .btn i { font-size: .9em; }
+  .btn-primary { background: var(--btn); color: var(--btn-ink); }
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-ghost { border-color: var(--line-strong); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .icon-box { @apply grid h-11 w-11 shrink-0 place-items-center rounded-lg text-lg; background: var(--accent-soft); color: var(--accent); }
+
+  .card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+
+  .field { @apply w-full rounded-lg px-4 py-3; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); transition: border-color .18s, box-shadow .18s; }
+  .field::placeholder { color: var(--muted); opacity: .85; }
+  .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field-label { @apply mb-1.5 block text-sm font-semibold; }
+}
+
+/* ---------- Entrance: once, short, and only when JS has opted the element in ---------- */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .25s ease, transform .25s cubic-bezier(.2, .8, .25, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Circular theme switch that expands from the toggle button. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 0; }
+::view-transition-new(root) { z-index: 1; animation: theme-ripple 260ms cubic-bezier(.3, 0, .2, 1); }
+@keyframes theme-ripple {
+  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+  ::view-transition-new(root) { animation: none; }
+}

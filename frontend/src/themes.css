@@ -1,0 +1,51 @@
+/* One palette per service page. The class sits on <html>, so there is no flash on load. */
+.theme-cyber { --display: 'Oswald Variable', sans-serif; --bg: #080b11; --bg-alt: #0d121b; --surface: #121925; --line: #232d3d; --line-strong: #44536a; --ink: #e9edf3; --muted: #a3afbf; --accent: #f0a048; --accent-soft: rgba(240,160,72,.14); --btn: #f0a048; --btn-hover: #ffb968; --btn-ink: #1a0f03; --panel: #0d121b; --foot: #05070b; --card: #8a4a12; }
+.theme-network { --display: 'Chakra Petch', sans-serif; --bg: #12408f; --bg-alt: #0f387e; --surface: #174a9f; --line: #3a68b5; --line-strong: #7fa3dc; --ink: #ffffff; --muted: #d3e1f7; --accent: #ffd25e; --accent-soft: rgba(255,210,94,.16); --btn: #ffffff; --btn-hover: #dce8fb; --btn-ink: #12408f; --panel: #0c2f6c; --foot: #0a2757; --card: #1a4fae; }
+.theme-ict { --display: 'Bricolage Grotesque Variable', sans-serif; --bg: #ffd43b; --bg-alt: #ffdf6b; --surface: #fffdf2; --line: #dcb01c; --line-strong: #8a6a00; --ink: #1d1a10; --muted: #4b4324; --accent: #9c2208; --accent-soft: #ffe6d6; --btn: #1d1a10; --btn-hover: #3a3420; --btn-ink: #ffffff; --panel: #1d1a10; --foot: #1d1a10; --card: #c23a16; }
+.theme-flow { --display: 'Nunito Variable', sans-serif; --bg: #f3fbfa; --bg-alt: #e2f3f1; --surface: #ffffff; --line: #c9e4e1; --line-strong: #86b5b0; --ink: #08343a; --muted: #41656a; --accent: #b0440c; --accent-soft: #fdebdf; --btn: #0b6e74; --btn-hover: #09585d; --btn-ink: #ffffff; --panel: #0b5359; --foot: #08343a; --card: #0b6e74; }
+.theme-software { --display: 'JetBrains Mono Variable', monospace; --bg: #1b1629; --bg-alt: #221c34; --surface: #2a2340; --line: #3d3458; --line-strong: #6a5d92; --ink: #f3effb; --muted: #b9aed3; --accent: #a6e36b; --accent-soft: rgba(166,227,107,.14); --btn: #a6e36b; --btn-hover: #c0f28e; --btn-ink: #15210a; --panel: #130f1e; --foot: #130f1e; --card: #5b3fa0; }
+.theme-command { --display: 'Barlow Condensed', sans-serif; --bg: #06141b; --bg-alt: #0a1d27; --surface: #0f2833; --line: #1d4150; --line-strong: #3b7186; --ink: #e8f6fa; --muted: #9dbcc7; --accent: #4fd6e8; --accent-soft: rgba(79,214,232,.14); --btn: #4fd6e8; --btn-hover: #86e6f3; --btn-ink: #04161b; --panel: #0a1d27; --foot: #030c10; --card: #0d6474; }
+
+/* The same four jobs, set differently on every page. */
+.work { display: grid; gap: 1rem; margin-top: 3rem; }
+.work li { padding: 1.6rem; }
+.work i { font-size: 1.4rem; color: var(--accent); }
+.work h3 { margin-top: .9rem; font-family: var(--display); font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.work p { margin-top: .4rem; color: var(--muted); line-height: 1.6; }
+@media (min-width: 640px) { .work { grid-template-columns: 1fr 1fr; } }
+
+/* Case files pinned under lamplight */
+.theme-cyber .work li { border-left: 3px solid var(--accent); background: linear-gradient(100deg, rgba(240,160,72,.13), transparent 60%), var(--surface); }
+.theme-cyber .work h3 { font-weight: 500; letter-spacing: .02em; }
+/* Drawing-sheet cells */
+.theme-network .work { gap: 0; border: 1.5px solid #fff; }
+.theme-network .work li { box-shadow: 0 0 0 .75px rgba(255,255,255,.55); }
+.theme-network .drawing { background: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 28px 28px; }
+/* Ticket stubs with punched sides */
+.theme-ict .work li { padding-inline: 2.2rem; background: radial-gradient(circle at 0 50%, transparent 13px, var(--surface) 14px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 13px, var(--surface) 14px) 100% 0 / 51% 100% no-repeat; }
+/* Soft rounded step cards */
+.theme-flow .work li { border-radius: 24px; background: #fff; box-shadow: 0 10px 30px -16px rgba(8,52,58,.35); }
+/* Files in a project tree */
+.theme-software .work li { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.theme-software .work h3 { font-size: 1.1rem; }
+/* A row of panels on the wall */
+.theme-command .work { gap: 6px; }
+.theme-command .work li { border-top: 2px solid var(--accent); background: var(--surface); }
+.theme-command .work h3 { font-size: 1.6rem; }
+@media (min-width: 1024px) { .theme-command .work { grid-template-columns: repeat(4, 1fr); } }
+/* Monospace runs wide, so its headline is set smaller. */
+.theme-software { --hero-size: clamp(1.65rem, 3.1vw, 3rem); --hero-track: -.05em; }
+.theme-software .title { letter-spacing: -.05em; }
+.theme-software .title { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.theme-command .title { font-size: clamp(2.3rem, 4.2vw, 3.4rem); letter-spacing: -.01em; }
+.theme-cyber .title { letter-spacing: 0; font-weight: 600; }
+.theme-ict .field { background: #fff; }
+/* Tool names beside or above a deck */
+.chip { padding: .35rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; font-size: .875rem; font-weight: 500; color: var(--muted); transition: background-color .18s, border-color .18s, color .18s; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.on { border-color: var(--btn); background: var(--btn); color: var(--btn-ink); }
+.on-table .chip { border-color: rgba(255,255,255,.3); color: #cfd6df; }
+.on-table .chip:hover { border-color: #fff; color: #fff; }
+.on-table .chip.on { border-color: #fff; background: #fff; color: #17120d; }
+/* On the two light pages the pale deck colours would be hard to see */
+.theme-ict .heist .pile:not(.now) i, .theme-flow .heist .pile:not(.now) i { color: var(--k); }
