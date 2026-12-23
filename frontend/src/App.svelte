@@ -12,6 +12,7 @@
   import Faq from './lib/Faq.svelte'
   import Contact from './lib/Contact.svelte'
   import Footer from './lib/Footer.svelte'
+  import SoundButton from './lib/SoundButton.svelte'
   import WhatsAppButton from './lib/WhatsAppButton.svelte'
 
   onMount(() => {
@@ -66,6 +67,8 @@
   <Contact />
 </main>
 <Footer />
+<!-- M types a letter here, so it does not switch the sound. -->
+<SoundButton pill shortcut={false} />
 <WhatsAppButton />
 
 <style>

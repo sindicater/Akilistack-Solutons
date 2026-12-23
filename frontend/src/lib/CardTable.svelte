@@ -43,24 +43,34 @@
 
   // `pick` puts one card on top, `settle` fixes the whole order, and `swap` runs while
   // the cards are face down, so the parent can change what is printed on them.
-  export async function shuffle({ pick, settle, swap, rounds = 2 } = {}) {
+  export async function shuffle({ pick, settle, swap, rounds = 1 } = {}) {
     if (busy) return
     busy = true
     dragX = 0
     sound('shuffle')
     const showing = faceUp
     faceUp = false
-    if (showing && !calm) await wait(110)
+    if (showing && !calm) await wait(80)
     for (let i = 0; i < (calm ? 1 : rounds) && alive; i++) {
-      if (!calm) { split = true; await wait(120) }
+      if (!calm) { split = true; await wait(90) }
       if (i === 0 && swap) { swap(); await tick() }
       order = settle && (calm || i === rounds - 1) ? settle : lift(mixed(order), pick) // cards change depth while apart, then riffle back together
       await tick()
-      if (!calm) { split = false; await wait(120) }
+      if (!calm) { split = false; await wait(90) }
     }
     if (!alive) return
     faceUp = true
     busy = false
+  }
+
+  // Start a waiting deck at once: the first card turns as it is pressed, and the riffle happens around it.
+  export function deal(settle) {
+    sound('shuffle')
+    order = settle
+    faceUp = true
+    if (calm) return
+    split = true
+    setTimeout(() => (split = false), 90)
   }
 
   // Turn the cards face down and square them up, ready to be started.
@@ -70,7 +80,7 @@
     dragX = 0
     sound('flip')
     faceUp = false
-    if (!calm) await wait(170)
+    if (!calm) await wait(90)
     swap()
     order = cards.map((_, i) => i)
     busy = false

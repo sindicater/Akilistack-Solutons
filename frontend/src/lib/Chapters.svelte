@@ -63,7 +63,7 @@
   function start(first = 0) {
     if (busy) { pending = () => start(first); return }
     waiting = false
-    table.shuffle({ settle: [first, ...[0, 1, 2, 3].filter((i) => i !== first)] })
+    table.deal([first, ...[0, 1, 2, 3].filter((i) => i !== first)])
   }
   const shuffle = () => (waiting ? start() : table.shuffle({ swap: () => { seen[at] = none() } }))
   const show = (i) => (waiting ? start(i) : table.show(i))

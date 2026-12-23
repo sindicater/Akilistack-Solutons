@@ -79,6 +79,8 @@ export const sounds = {
 
   creak: (c, o, t) => { for (let i = 0; i < 24; i++) { const x = i / 24; note(c, o, t + 0.75 * x ** 0.8, { f: 260 + 190 * Math.sin(x * 3) + Math.random() * 30, len: 0.045, vol: 0.2, type: 'sawtooth' }) } puff(c, o, t + 0.05, { f: 700, to: 1200, q: 6, len: 0.7, vol: 0.25, attack: 0.1 }) },
   keys: (c, o, t) => { for (let i = 0; i < 7; i++) puff(c, o, t + i * 0.075 + Math.random() * 0.025, { f: 2100 + Math.random() * 1300, q: 1.4, len: 0.028, vol: 0.55 }); note(c, o, t + 0.64, { f: 660, len: 0.12, vol: 0.2 }); note(c, o, t + 0.75, { f: 990, len: 0.22, vol: 0.2 }) },
+  key: (c, o, t) => { const k = 0.9 + Math.random() * 0.2; puff(c, o, t, { f: 3100 * k, q: 1.1, len: 0.022, vol: 0.8 }); note(c, o, t, { f: 210 * k, to: 95, len: 0.055, vol: 0.5 }); puff(c, o, t + 0.07, { f: 2200 * k, q: 1.4, len: 0.018, vol: 0.3 }) },
+  enter: (c, o, t) => { puff(c, o, t, { f: 1900, q: 0.9, len: 0.035, vol: 0.9 }); note(c, o, t, { f: 130, to: 48, len: 0.3, vol: 0.8 }); [392, 587, 784].forEach((f, i) => note(c, o, t + 0.05 + i * 0.05, { f, len: 0.5, vol: 0.2, type: 'triangle' })) },
   drawer: (c, o, t) => { puff(c, o, t, { f: 380, to: 1100, len: 0.34, vol: 0.55, attack: 0.08 }); metal(c, o, t + 0.31, 210, 0.3, 0.28); puff(c, o, t + 0.31, { f: 900, len: 0.06, vol: 0.7 }) },
   safe: (c, o, t) => { for (let i = 0; i < 8; i++) puff(c, o, t + i * 0.045, { f: 3600, q: 4, len: 0.02, vol: 0.5 }); note(c, o, t + 0.44, { f: 120, to: 55, len: 0.3, vol: 0.9 }); metal(c, o, t + 0.44, 155, 0.7, 0.25) },
 
