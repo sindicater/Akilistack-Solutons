@@ -1,7 +1,6 @@
 <script>
   // The small speaker on each card table, or with `pill` the button that is always on screen.
   export let pill = false
-  export let shortcut = true // the M key switches the sound
   import { soundOn, soundReady, play } from './sound.js'
   // Any click lets the browser play sound, so while it is still blocked this click should not mute it.
   let blocked = false
@@ -12,7 +11,7 @@
     play('flip')
   }
   function key(e) {
-    if (!pill || !shortcut || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
+    if (!pill || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
     if (e.key.toLowerCase() === 'm') toggle()
   }
   $: live = $soundOn && $soundReady

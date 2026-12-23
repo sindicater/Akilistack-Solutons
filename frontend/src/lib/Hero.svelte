@@ -1,26 +1,88 @@
-<script>
-  import { onMount } from 'svelte'
-  import { mountKeyboard } from './keyboard.js'
-  import { play } from './sound.js'
 
-  let canvas
-  onMount(() => mountKeyboard(canvas, {
-    calm: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    sound: play,
-    open: (slug) => { window.location.href = `/${slug}/` }
-  }))
+<script>
+  const photo = '/tech-workspace.webp'
+  const desktopSize = { width: 760, height: 700, tip: 35, radius: 40 }
+  const mobileSize = { width: 380, height: 560, tip: 72, radius: 28 }
+
+  function makeTriangleCells({ width, height, tip, radius }) {
+    const halfWidth = Math.sqrt(3) * radius / 2
+    const horizontalStep = Math.sqrt(3) * radius
+    const rowStep = radius * 1.5
+    const leftEdge = (y) => tip + (width - tip) * Math.abs(y - height / 2) / (height / 2)
+    const cells = []
+    let row = 0
+
+    for (let y = radius; y <= height - radius; y += rowStep) {
+      // Let the complete hex tiles form a soft stepped triangle instead of
+      // clipping their edges to a mathematically sharp boundary.
+      const minCenterX = Math.max(leftEdge(y) + halfWidth * 0.55, halfWidth)
+      // Alternate full and edge-touching cells along the right edge while
+      // keeping the original triangular inner boundary unchanged.
+      const maxCenterX = width
+      const rowStart = row % 2 === 0 ? maxCenterX - halfWidth : maxCenterX
+      for (let x = rowStart; x >= minCenterX; x -= horizontalStep) {
+        cells.push([Number(x.toFixed(2)), Number(y.toFixed(2))])
+      }
+      row += 1
+    }
+    return cells
+  }
+
+  const desktopCells = makeTriangleCells(desktopSize)
+  const mobileCells = makeTriangleCells(mobileSize)
+  const cellPoints = ([x, y], radius) => {
+    const halfWidth = Math.sqrt(3) * radius / 2
+    return `${x},${y - radius} ${x + halfWidth},${y - radius / 2} ${x + halfWidth},${y + radius / 2} ${x},${y + radius} ${x - halfWidth},${y + radius / 2} ${x - halfWidth},${y - radius / 2}`
+  }
 </script>
 
-<section id="home" class="hero relative overflow-hidden pt-24 transition-colors duration-300">
+<section id="home" class="hero relative overflow-hidden pt-32 pb-24 transition-colors duration-300 lg:pt-40">
   <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
-  <!-- The services on the top row of keys are also links in the next section. -->
-  <canvas class="keyboard" bind:this={canvas} aria-hidden="true"></canvas>
 
-  <div class="classic-section pointer-events-none relative z-10 grid items-center">
-    <div class="pointer-events-auto animate-fade-up lg:max-w-[42%]">
-      <span class="eyebrow">Software · Cybersecurity · Systems</span>
-      <h1 class="hero-heading font-extrabold leading-[1.04] tracking-tight">
-        If you can imagine it, <span class="hero-accent">we can build it.</span>
+  <svg class="hero-image-panel hero-panel-desktop pointer-events-none absolute" viewBox="0 0 760 700" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+    <defs>
+      <clipPath id="park-photo-cells">
+        {#each desktopCells as cell}<polygon points={cellPoints(cell, desktopSize.radius)} />{/each}
+      </clipPath>
+    </defs>
+    {#each desktopCells as cell}<polygon class="park-cell-base" points={cellPoints(cell, desktopSize.radius)} />{/each}
+    <image class="park-photo" href={photo} x="0" y="0" width="760" height="700" preserveAspectRatio="xMidYMid slice" clip-path="url(#park-photo-cells)" />
+    {#each desktopCells as cell}<polygon class="park-hex-grid" points={cellPoints(cell, desktopSize.radius)} />{/each}
+  </svg>
+  <svg class="hero-image-panel hero-panel-mobile pointer-events-none absolute" viewBox="0 0 380 560" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
+    <defs>
+      <clipPath id="park-photo-cells-mobile">
+        {#each mobileCells as cell}<polygon points={cellPoints(cell, mobileSize.radius)} />{/each}
+      </clipPath>
+    </defs>
+    {#each mobileCells as cell}<polygon class="park-cell-base" points={cellPoints(cell, mobileSize.radius)} />{/each}
+    <image class="park-photo" href={photo} x="0" y="0" width="380" height="560" preserveAspectRatio="xMidYMid slice" clip-path="url(#park-photo-cells-mobile)" />
+    {#each mobileCells as cell}<polygon class="park-hex-grid" points={cellPoints(cell, mobileSize.radius)} />{/each}
+  </svg>
+  <div class="hero-copy-wash pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <svg class="hero-left-patches pointer-events-none absolute" viewBox="0 0 250 760" aria-hidden="true">
+    <defs><clipPath id="left-photo-cells">
+        <polygon points="35,5 69.64,25 69.64,65 35,85 .36,65 .36,25" />
+        <polygon points="69.64,65 104.28,85 104.28,125 69.64,145 35,125 35,85" />
+        <polygon points="104.28,125 138.92,145 138.92,185 104.28,205 69.64,185 69.64,145" />
+        <polygon points="69.64,555 104.28,575 104.28,615 69.64,635 35,615 35,575" />
+        <polygon points="35,615 69.64,635 69.64,675 35,695 .36,675 .36,635" />
+        <polygon points="104.28,615 138.92,635 138.92,675 104.28,695 69.64,675 69.64,635" />
+    </clipPath></defs>
+    <image class="left-photo" href={photo} x="0" y="0" width="250" height="760" preserveAspectRatio="xMidYMid slice" clip-path="url(#left-photo-cells)" />
+    <polygon class="left-hex-outline teal" points="35,5 69.64,25 69.64,65 35,85 .36,65 .36,25" />
+    <polygon class="left-hex-outline blue" points="69.64,65 104.28,85 104.28,125 69.64,145 35,125 35,85" />
+    <polygon class="left-hex-outline teal" points="104.28,125 138.92,145 138.92,185 104.28,205 69.64,185 69.64,145" />
+    <polygon class="left-hex-outline blue" points="69.64,555 104.28,575 104.28,615 69.64,635 35,615 35,575" />
+    <polygon class="left-hex-outline teal" points="35,615 69.64,635 69.64,675 35,695 .36,675 .36,635" />
+    <polygon class="left-hex-outline blue" points="104.28,615 138.92,635 138.92,675 104.28,695 69.64,675 69.64,635" />
+  </svg>
+
+  <div class="classic-section relative z-10 grid items-center">
+    <div class="animate-fade-up lg:max-w-[44%]">
+      <span class="eyebrow">Custom software · Cybersecurity · Digital systems</span>
+      <h1 class="max-w-3xl text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl">
+        If you can imagine it,<br /><span class="hero-accent">we can build it.</span>
       </h1>
       <p class="hero-tagline mt-4">Smart thinking · Secure solutions</p>
       <p class="hero-copy mt-5 max-w-xl text-lg leading-relaxed">
@@ -38,17 +100,7 @@
         <span><i class="fa-solid fa-circle-check"></i> Nairobi-based</span>
       </div>
     </div>
-  </div>
-</section>
 
-<style>
-  .hero-heading { font-size: clamp(2.4rem, 10vw, 3.4rem); text-wrap: balance; }
-  .hero-heading span { display: block; }
-  .keyboard { position: absolute; left: 0; bottom: 0; width: 100%; height: 26rem; touch-action: pan-y; }
-  .hero { padding-bottom: 26rem; }
-  @media (min-width: 1024px) {
-    .hero { min-height: min(900px, 100vh); align-items: flex-start; padding-top: 2.75rem; padding-bottom: 4rem; }
-    .hero-heading { font-size: clamp(2.7rem, 3.75vw, 3.9rem); }
-    .keyboard { left: 40%; width: 60%; height: 100%; }
-  }
-</style>
+  </div>
+
+</section>
