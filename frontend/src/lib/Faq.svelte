@@ -10,7 +10,7 @@
     </div>
     <div class="list" data-reveal>
       {#each faqs as f, i}
-        <details open={i === 0}>
+        <details name="faq" open={i === 0}>
           <summary class="flex items-center justify-between gap-6 py-5 text-[1.05rem] font-semibold">{f.q}<i class="fa-solid fa-plus accent text-sm" aria-hidden="true"></i></summary>
           <p class="muted max-w-[62ch] pb-6 leading-relaxed">{f.a}</p>
         </details>
@@ -20,11 +20,16 @@
 </section>
 
 <style>
+  /* Opens and closes smoothly where the browser can size it, and at once where it cannot. */
+  .list { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s var(--smooth), opacity .3s, content-visibility .45s allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
   details { border-bottom: 1px solid var(--line); }
-  .list { border-top: 1px solid var(--line); }
+  .list { border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); box-shadow: var(--shadow); padding-inline: 1.4rem; }
+  details:last-child { border-bottom: 0; }
   summary { cursor: pointer; list-style: none; transition: color .18s; }
   summary::-webkit-details-marker { display: none; }
   summary:hover { color: var(--accent); }
-  summary i { transition: transform .25s; }
+  summary i { transition: transform .5s var(--spring); }
   details[open] summary i { transform: rotate(45deg); }
 </style>

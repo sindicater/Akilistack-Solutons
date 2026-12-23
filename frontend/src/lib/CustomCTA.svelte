@@ -23,8 +23,8 @@
 </section>
 
 <style>
-  .panel { border-radius: 20px; background: var(--panel); color: #fff; }
-  .hexes { right: -20px; top: 50%; width: 420px; overflow: visible; transform: translateY(-50%); fill: none; stroke: #2ec9bd; stroke-width: 1.5; opacity: .3; }
+  .panel { border-radius: 28px; background: radial-gradient(50% 90% at 100% 0%, #13a89e, transparent 75%), radial-gradient(55% 100% at 78% 110%, #2f6fe0, transparent 75%), radial-gradient(40% 80% at 40% 120%, #6d4fd0, transparent 75%), #0b2545; color: #fff; box-shadow: var(--lip), 0 30px 60px -30px rgba(11, 37, 69, .6); }
+  .hexes { right: -20px; top: 50%; width: 420px; overflow: visible; transform: translateY(-50%); fill: none; stroke: #fff; stroke-width: 1.5; opacity: .22; }
   .light { background: #fff; color: #0b2545; }
   .light:hover { background: #dff3f1; }
   .outline-light { border-color: rgba(255, 255, 255, .35); }

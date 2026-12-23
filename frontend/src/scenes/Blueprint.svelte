@@ -1,5 +1,6 @@
 <script>
   import { play } from '../lib/sound.js'
+  import CableRun from './network/CableRun.svelte'
   // Position in % of the sheet; `up` is the device it depends on.
   const nodes = [
     { id: 'net', name: 'Internet', icon: 'fa-cloud', x: 50, y: 9 },
@@ -20,7 +21,8 @@
   const run = (n) => { const p = by[n.up]; const m = (p.y + n.y) / 2; return p.x === n.x ? `M${p.x} ${p.y}V${n.y}` : `M${p.x} ${p.y}V${m}H${n.x}V${n.y}` }
 </script>
 
-<div>
+<div class="plan">
+  <CableRun offline={cut(by.c, failed)} />
   <div class="sheet">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {#each nodes.filter((n) => n.up) as n, i}
@@ -42,6 +44,8 @@
 </div>
 
 <style>
+  /* On one column the router stands between the words and the plan. */
+  @media (max-width: 1023px) { .plan { padding-top: 6.5rem; } }
   .sheet { position: relative; aspect-ratio: 1.18; border: 1.5px solid #fff; outline: 1px solid rgba(255,255,255,.5); outline-offset: 6px; background: linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px) 0 0 / 22px 22px, #0f387e; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   path { fill: none; vector-effect: non-scaling-stroke; }

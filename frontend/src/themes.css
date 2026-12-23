@@ -1,4 +1,5 @@
 /* One palette per service page. The class sits on <html>, so there is no flash on load. */
+.theme-cyber, .theme-network, .theme-software, .theme-command { --bad: #ffb4a8; --lip: inset 0 1px 0 rgba(255,255,255,.16); --shadow: 0 1px 2px rgba(0,0,0,.24), 0 6px 14px -6px rgba(0,0,0,.3), 0 24px 48px -20px rgba(0,0,0,.6); }
 .theme-cyber { --display: 'Oswald Variable', sans-serif; --bg: #080b11; --bg-alt: #0d121b; --surface: #121925; --line: #232d3d; --line-strong: #44536a; --ink: #e9edf3; --muted: #a3afbf; --accent: #f0a048; --accent-soft: rgba(240,160,72,.14); --btn: #f0a048; --btn-hover: #ffb968; --btn-ink: #1a0f03; --panel: #0d121b; --foot: #05070b; --card: #8a4a12; }
 .theme-network { --display: 'Chakra Petch', sans-serif; --bg: #12408f; --bg-alt: #0f387e; --surface: #174a9f; --line: #3a68b5; --line-strong: #7fa3dc; --ink: #ffffff; --muted: #d3e1f7; --accent: #ffd25e; --accent-soft: rgba(255,210,94,.16); --btn: #ffffff; --btn-hover: #dce8fb; --btn-ink: #12408f; --panel: #0c2f6c; --foot: #0a2757; --card: #1a4fae; }
 .theme-ict { --display: 'Bricolage Grotesque Variable', sans-serif; --bg: #ffd43b; --bg-alt: #ffdf6b; --surface: #fffdf2; --line: #dcb01c; --line-strong: #8a6a00; --ink: #1d1a10; --muted: #4b4324; --accent: #9c2208; --accent-soft: #ffe6d6; --btn: #1d1a10; --btn-hover: #3a3420; --btn-ink: #ffffff; --panel: #1d1a10; --foot: #1d1a10; --card: #c23a16; }
@@ -11,6 +12,7 @@
 .work li { padding: 1.6rem; }
 .work i { font-size: 1.4rem; color: var(--accent); }
 .work h3 { margin-top: .9rem; font-family: var(--display); font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.work li { transition: translate .5s var(--spring); }
 .work p { margin-top: .4rem; color: var(--muted); line-height: 1.6; }
 @media (min-width: 640px) { .work { grid-template-columns: 1fr 1fr; } }
 
@@ -41,7 +43,8 @@
 .theme-cyber .title { letter-spacing: 0; font-weight: 600; }
 .theme-ict .field { background: #fff; }
 /* Tool names beside or above a deck */
-.chip { padding: .35rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; font-size: .875rem; font-weight: 500; color: var(--muted); transition: background-color .18s, border-color .18s, color .18s; }
+.chip { padding: .35rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; font-size: .875rem; font-weight: 500; color: var(--muted); transition: background-color .2s, border-color .2s, color .2s, scale .45s var(--spring); }
+.chip:active { scale: .94; transition-duration: .2s, .2s, .2s, 70ms; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .chip.on { border-color: var(--btn); background: var(--btn); color: var(--btn-ink); }
 .on-table .chip { border-color: rgba(255,255,255,.3); color: #cfd6df; }

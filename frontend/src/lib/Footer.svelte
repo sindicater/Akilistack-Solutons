@@ -22,7 +22,7 @@
     </div>
     <div>
       <h2>Company</h2>
-      <ul>{#each company as [label, href]}<li><a href="{base}{href}">{label}</a></li>{/each}</ul>
+      <ul>{#each company as [label, href]}<li><a href={href.startsWith('/') ? href : base + href}>{label}</a></li>{/each}</ul>
     </div>
     <div>
       <h2>Contact</h2>

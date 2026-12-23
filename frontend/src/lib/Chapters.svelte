@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte'
   import { autoplay } from './autoplay.js'
   import { play, soundOn, soundReady } from './sound.js'
+  import WindowBar from './WindowBar.svelte'
   import CardTable from './CardTable.svelte'
   import { chosen } from './data.js'
 
@@ -162,8 +163,9 @@
 
     <div class="board">
       <div class="stage" bind:this={stage}>
+        <WindowBar title={chapter.name} />
         <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-        <svg viewBox="0 20 800 584" class:empty={!staged} aria-hidden="true" on:click={poke}>
+        <svg viewBox="0 20 800 584" preserveAspectRatio="xMidYMid slice" class:empty={!staged} aria-hidden="true" on:click={poke}>
           <defs>
             <linearGradient id="h-coat" x2="0" y2="1"><stop stop-color="#3a2e23" /><stop offset="1" stop-color="#14110f" /></linearGradient>
             <linearGradient id="h-dog" x2="0" y2="1"><stop stop-color="#352a22" /><stop offset="1" stop-color="#0f0d0c" /></linearGradient>
@@ -210,7 +212,7 @@
   .pile.now i { color: inherit; }
 
   .board { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
-  .stage { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .stage { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
   .stage svg { display: block; width: 100%; flex: 1; min-height: 0; }
   /* Until the section is reached, or reached again, nobody is on stage. */
   .empty :global(.actor) { visibility: hidden; }

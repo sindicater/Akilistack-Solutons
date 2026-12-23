@@ -2,7 +2,7 @@
   import { chosen } from './data.js'
 
   const logo = (n) => `/tool-logos/${n}.svg`
-  // `deck` is the position of the matching deck in stories.js.
+  // `deck` is the position of the matching deck in src/stories/software.js.
   const lanes = [
     { deck: 1, icon: 'fa-window-maximize', c: '#a6e36b', name: 'Web', text: 'Portals, booking systems and internal tools that run in any browser.', tools: [['Svelte', 'svelte'], ['Python', 'python'], ['Node.js', 'nodejs']], test: 'Every browser', out: 'Your own domain' },
     { deck: 2, icon: 'fa-mobile-screen-button', c: '#8fd0ff', name: 'Mobile', text: 'Apps for Android and iPhone, from one code base or fully native.', tools: [['Flutter', 'flutter'], ['Kotlin', 'kotlin']], test: 'Real phones', out: 'App stores' },

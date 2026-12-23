@@ -18,7 +18,7 @@
       observer.disconnect()
       const start = performance.now()
       const step = (now) => {
-        const t = Math.min((now - start) / 500, 1)
+        const t = Math.min((now - start) / 900, 1)
         const eased = 1 - Math.pow(1 - t, 4)
         shown = parsed.map(({ number, suffix }) => `${Math.round(number * eased)}${suffix}`)
         if (t < 1) frame = requestAnimationFrame(step)
@@ -31,7 +31,7 @@
 </script>
 
 <section class="band" bind:this={section} aria-label="At a glance">
-  <dl class="wrap grid grid-cols-2 gap-y-8 py-10 lg:grid-cols-4 lg:py-12">
+  <dl class="wrap grid grid-cols-2 gap-4 py-10 lg:grid-cols-4 lg:py-12">
     {#each stats as s, i}
       <div class="stat flex flex-col-reverse justify-end">
         <dt class="muted mt-1.5 text-sm font-medium">{s.label}</dt>
@@ -42,5 +42,5 @@
 </section>
 
 <style>
-  .stat { padding-inline: 1.25rem; border-left: 2px solid var(--accent); }
+  .stat { padding: 1.15rem 1.35rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); box-shadow: var(--shadow); }
 </style>

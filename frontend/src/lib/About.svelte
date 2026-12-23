@@ -24,7 +24,7 @@
     </div>
     <div class="self-center" data-reveal>
       <h3 class="card-title">Who we work with</h3>
-      <ul class="mt-4">
+      <ul class="group mt-4">
         {#each audiences as [icon, label, desc]}
           <li class="row flex items-center gap-5 py-5">
             <div class="icon-box"><i class="fa-solid {icon}" aria-hidden="true"></i></div>
@@ -37,6 +37,6 @@
 </section>
 
 <style>
-  .row { border-top: 1px solid var(--line); }
-  .row:last-child { border-bottom: 1px solid var(--line); }
+  .group { padding-inline: 1.4rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); box-shadow: var(--shadow); }
+  .row:not(:first-child) { border-top: 1px solid var(--line); }
 </style>

@@ -1,4 +1,5 @@
 <script>
+  import AppIcon from './AppIcon.svelte'
   import { services } from './data.js'
 
   const tools = [
@@ -18,6 +19,15 @@
 
   // So the browser's Back button returns to this section instead of the top.
   const remember = () => history.replaceState(null, '', '#services')
+
+  // Where the light sits on the card under the pointer.
+  function light(event) {
+    const card = event.target.closest('.service-card')
+    if (!card) return
+    const box = card.getBoundingClientRect()
+    card.style.setProperty('--mx', `${event.clientX - box.left}px`)
+    card.style.setProperty('--my', `${event.clientY - box.top}px`)
+  }
 </script>
 
 <div class="surface-base">
@@ -36,10 +46,11 @@
     <h2 class="section-title">Solutions that work from day one</h2>
     <p class="section-copy mt-4">From service management to security, we deliver finished systems — and build custom solutions when you need something made just for you.</p>
   </div>
-  <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" on:pointermove={light}>
     {#each services as s}
-      <article class="service-card group relative flex flex-col rounded-2xl p-7 transition duration-300 hover:-translate-y-1">
-        <div class="service-icon flex h-14 w-14 items-center justify-center rounded-2xl text-2xl transition group-hover:scale-105"><i class="fa-solid {s.icon}" aria-hidden="true"></i></div>
+      <article class="service-card group relative flex flex-col p-7">
+        <div class="service-icon h-16 w-16 text-[1.7rem]"><AppIcon name={s.slug} icon="fa-solid {s.icon}" /></div>
         <h3 class="mt-5 text-xl font-bold"><a class="opener" href="/{s.slug}/" on:click={remember}>{s.title}</a></h3>
         <p class="mt-2 text-sm leading-relaxed">{s.desc}</p>
         <span class="hint mt-auto pt-5 text-sm font-semibold" aria-hidden="true">Step inside <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i></span>
@@ -52,7 +63,7 @@
 
 <style>
   /* The title link covers the whole card, so a click anywhere opens the page. */
-  .opener::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; }
+  .opener::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
   .opener:focus-visible { outline: none; }
   .opener:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
   .hint { color: var(--accent); }

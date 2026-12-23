@@ -27,7 +27,8 @@
 {/if}
 
 <style>
-  .pill { position: fixed; z-index: 45; right: 5.9rem; bottom: 1.6rem; display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: 0 1.15rem; border: 2px solid var(--btn-ink); border-radius: 99px; background: var(--btn); color: var(--btn-ink); font-size: .94rem; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+  .pill { position: fixed; z-index: 45; right: 5.9rem; bottom: 1.6rem; display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: 0 1.15rem; border: 2px solid var(--btn-ink); border-radius: 99px; background: var(--btn); color: var(--btn-ink); font-size: .94rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 0, 0, .18), 0 14px 30px -8px rgba(0, 0, 0, .45); transition: background-color .25s, border-color .25s, color .25s, filter .2s, scale .45s var(--spring); }
+  .pill:active { scale: .95; transition-duration: .25s, .25s, .25s, .2s, 70ms; }
   .pill i { width: 1.2em; }
   .live { border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
   .pill:hover { filter: brightness(1.1); }

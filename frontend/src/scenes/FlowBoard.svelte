@@ -1,11 +1,11 @@
 <script>
+  import WindowBar from '../lib/WindowBar.svelte'
   import { onMount } from 'svelte'
-  import { stories } from '../lib/stories.js'
   import { chosen } from '../lib/data.js'
   import { play } from '../lib/sound.js'
 
   // Shows the same workflows as the decks below. It moves on by itself until somebody picks one.
-  const flows = stories.workflows.chapters
+  export let flows
   let at = 0
   let step = 0 // the step being worked on; 4 means finished
   let picked = false
@@ -24,6 +24,8 @@
 </script>
 
 <div class="flow" style="--c:{flow.c}; --k:{flow.card}">
+  <WindowBar title={flow.name} />
+  <div class="inside">
   <div class="tabs" role="group" aria-label="Choose a workflow">
     {#each flows as f, i}<button type="button" class:on={i === at} aria-pressed={i === at} on:click={() => pick(i)}>{f.name}</button>{/each}
   </div>
@@ -37,10 +39,12 @@
   </ol>
   <p class="end" class:show={step >= 4}><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {flow.done}</p>
   <a href="#tools" on:click={() => ($chosen = at)}>Watch the {flow.name.toLowerCase()} story <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+  </div>
 </div>
 
 <style>
-  .flow { padding: 1.4rem; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 50px -26px rgba(8,52,58,.55); }
+  .inside { padding: 1.3rem 1.4rem 1.4rem; }
+  .flow { overflow: hidden; border-radius: var(--round); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 50px -26px rgba(8,52,58,.55); }
   .tabs { display: flex; flex-wrap: wrap; gap: .45rem; }
   .tabs button { display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; padding: 0 .9rem; border: 1px solid var(--line-strong); border-radius: 99px; font-size: .92rem; font-weight: 600; color: var(--ink); transition: background-color .15s; }
   .tabs button:hover { background: var(--bg-alt); }

@@ -27,7 +27,7 @@
     </div>
     <ol class="steps mt-14 grid gap-x-8 lg:grid-cols-4" data-reveal>
       {#each steps as s, i}
-        <li class="step">
+        <li class="step" style="--i:{i}">
           <span class="num" aria-hidden="true">{i + 1}</span>
           <div>
             <h3 class="card-title">{s.title}</h3>
@@ -50,4 +50,9 @@
     .num { margin-bottom: 1.5rem; }
     .step:not(:last-child)::before { top: calc(1.375rem - 1px); bottom: auto; left: 3.5rem; right: -1.25rem; width: auto; height: 2px; }
   }
+  /* The path is drawn from one step to the next as it comes into view. */
+  :global(.reveal) .num { scale: .4; opacity: 0; transition: scale .7s var(--spring), opacity .3s; transition-delay: calc(var(--i) * 140ms); }
+  :global(.reveal) .step::before { clip-path: inset(0 100% 100% 0); transition: clip-path .5s var(--smooth); transition-delay: calc(var(--i) * 140ms + 120ms); }
+  :global(.reveal.is-visible) .num { scale: 1; opacity: 1; }
+  :global(.reveal.is-visible) .step::before { clip-path: inset(0); }
 </style>

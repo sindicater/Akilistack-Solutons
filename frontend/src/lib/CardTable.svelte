@@ -24,6 +24,10 @@
   let dragX = 0
   let side = 1 // which way the last card was thrown
   let dragStart = null
+  let speed = 0 // of the finger, in pixels per millisecond
+  let lastX = 0
+  let lastT = 0
+  let homing = false // let go too early, so the card is springing back
   let alive = true
   onDestroy(() => (alive = false))
 
@@ -129,15 +133,25 @@
     onuse()
     if (busy) return
     dragStart = e.clientX
+    lastX = e.clientX
+    lastT = e.timeStamp
+    speed = 0
     e.currentTarget.setPointerCapture(e.pointerId)
   }
-  function move(e) { if (dragStart !== null) dragX = e.clientX - dragStart }
-  function up() {
+  function move(e) {
+    if (dragStart === null) return
+    dragX = e.clientX - dragStart
+    const passed = e.timeStamp - lastT
+    if (passed > 0) { speed = speed * 0.4 + ((e.clientX - lastX) / passed) * 0.6; lastX = e.clientX; lastT = e.timeStamp }
+  }
+  function up(e) {
     if (dragStart === null) return
     dragStart = null
     // A tap or a decent swipe moves on; a small nudge springs back.
+    const flick = Math.abs(speed) > 0.45 && e.timeStamp - lastT < 80 && speed * dragX > 0
     side = dragX < -6 ? -1 : 1
-    if (Math.abs(dragX) < 6 || Math.abs(dragX) > 60) onnext()
+    if (Math.abs(dragX) < 6 || Math.abs(dragX) > 60 || flick) onnext()
+    else { homing = true; setTimeout(() => (homing = false), 450) }
     dragX = 0
   }
   function cancel() { dragStart = null; dragX = 0 }
@@ -146,7 +160,7 @@
 <div class="table" class:fill>
   <slot />
   <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div class="deck" class:dragging={dragStart !== null} aria-hidden="true" on:pointerenter={(e) => (hover = e.pointerType === 'mouse')} on:pointerleave={() => (hover = false)} on:pointerdown={down} on:pointermove={move} on:pointerup={up} on:pointercancel={cancel}>
+  <div class="deck" class:dragging={dragStart !== null} class:homing aria-hidden="true" on:pointerenter={(e) => (hover = e.pointerType === 'mouse')} on:pointerleave={() => (hover = false)} on:pointerdown={down} on:pointermove={move} on:pointerup={up} on:pointercancel={cancel}>
     {#each cards as c, id (id)}
       <div class="card3d" style={position(id, order, split, leaving, dragX, waiting)}>
         <div class="inner" class:up={faceUp && (order[0] === id || leaving?.id === id)}>
@@ -175,16 +189,18 @@
 </div>
 
 <style>
-  .table { border-radius: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 1.75rem; padding: 3.75rem 1rem 2rem; overflow: hidden; background: var(--panel); }
-  .deck { position: relative; width: 210px; height: 300px; perspective: 1100px; cursor: pointer; touch-action: pan-y; user-select: none; }
+  .table { border-radius: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 1.75rem; padding: 3.75rem 1rem 2rem; overflow: hidden; background: radial-gradient(90% 60% at 50% 0, rgba(255, 255, 255, .07), transparent) var(--panel); }
+  .deck { position: relative; width: 210px; height: 300px; perspective: 1100px; touch-action: pan-y; user-select: none; cursor: grab; }
+  .deck.dragging { cursor: grabbing; }
   .card3d { position: absolute; inset: 0; transition: transform .13s cubic-bezier(.3, .7, .3, 1); }
+  .homing .card3d { transition: transform .45s var(--spring); }
   .dragging .card3d { transition: none; }
   .inner { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .18s cubic-bezier(.3, .7, .3, 1); }
   .inner.up { transform: none; }
   .face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 22px -10px rgba(0, 0, 0, .55); }
 
   /* Card faces stay white in both themes, like real cards, so logos keep their colours. */
-  .front { display: flex; flex-direction: column; align-items: center; padding: 1rem 1.1rem 1.2rem; background: #fff; color: #0b2545; text-align: center; }
+  .front { display: flex; flex-direction: column; align-items: center; padding: 1rem 1.1rem 1.2rem; background: linear-gradient(170deg, #fff 55%, #f3f5f8); color: #0b2545; text-align: center; }
   .corner { align-self: flex-start; font-size: 1rem; line-height: 1; color: var(--card); }
   .corner img { width: 1.15rem; height: 1.15rem; object-fit: contain; }
   .art { flex: 1; display: grid; place-items: center; font-size: 3.6rem; color: var(--card); }
@@ -197,7 +213,8 @@
   .back img { width: 5rem; }
 
   .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
-  .table :global(.ctl) { display: inline-flex; align-items: center; gap: .55rem; padding: .65rem 1.1rem; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; color: #fff; font-size: .94rem; font-weight: 600; transition: border-color .18s, background-color .18s; }
+  .table :global(.ctl) { display: inline-flex; align-items: center; gap: .55rem; padding: .65rem 1.1rem; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; color: #fff; font-size: .94rem; font-weight: 600; transition: border-color .2s, background-color .2s, scale .45s var(--spring); }
+  .table :global(.ctl:active) { scale: .95; transition-duration: .2s, .2s, 70ms; }
   .table :global(.ctl:hover) { border-color: #fff; background: rgba(255, 255, 255, .08); }
   .table .start, .table .start:hover { border-color: #fff; background: #fff; color: #17120d; }
   .table :global(.icon) { width: 2.9rem; justify-content: center; padding-inline: 0; }

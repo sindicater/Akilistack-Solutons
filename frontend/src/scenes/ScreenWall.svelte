@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte'
+  import Operators from './command/Operators.svelte'
 
   const rnd = (a, b) => a + Math.random() * (b - a)
   let bars = [42, 60, 51, 74, 66, 88, 71, 93]
@@ -44,13 +45,7 @@
 
     <!-- Desk and operators -->
     <path d="M560 742H1440V900H470z" fill="#020709" /><path d="M560 742H1440" stroke="#2b6a7b" stroke-width="3" />
-    {#each [[790, 1], [1050, 1.08], [1290, 0.96]] as [x, s], i}
-      <g transform="translate({x} 742) scale({s})">
-        <path d="M-92 40C-92-46-58-72-26-82L-20-104H20L26-82C58-72 92-46 92 40z" class="person" />
-        <path d="M-34-142C-34-172-20-188 0-188S34-172 34-142C34-116 18-96 0-96S-34-116-34-142z" class="person" />
-        {#if i !== 1}<path d="M-38-138C-40-206 40-206 38-138" fill="none" stroke="#0d3340" stroke-width="7" /><rect x="-46" y="-152" width="14" height="30" rx="6" fill="#0d3340" /><rect x="32" y="-152" width="14" height="30" rx="6" fill="#0d3340" />{/if}
-      </g>
-    {/each}
+    <Operators />
     <g fill="#0a2029" stroke="#2b6a7b" stroke-width="2"><path d="M890 700H956V742H890zM1146 700H1212V742H1146z" /></g>
   </svg>
   <div class="shade"></div>
@@ -71,10 +66,9 @@
   @keyframes ping { 50% { transform: scale(1.7); opacity: .6; } }
   .radar { animation: radar 3s linear infinite; }
   @keyframes radar { to { transform: rotate(360deg); } }
-  .person { fill: #02080b; stroke: #2f7f92; stroke-width: 2.5; stroke-opacity: .7; }
   .shade { position: absolute; inset: 0; background: linear-gradient(#06141b, transparent 22%); }
   @media (min-width: 1024px) {
-    svg { left: auto; right: 0; width: max(100%, calc(100vh * 1.6)); height: auto; bottom: auto; top: 50%; transform: translateY(-50%); }
+    svg { left: auto; right: 0; width: max(100%, calc(100vh * 1.6)); height: auto; bottom: auto; top: calc(50% + clamp(0px, (62.5vw - 100vh) / 2, 3.2rem)); transform: translateY(-50%); }
     .shade { background: linear-gradient(90deg, #06141b 30%, rgba(6,20,27,.5) 47%, transparent 56%), linear-gradient(transparent 85%, #06141b); }
   }
 </style>

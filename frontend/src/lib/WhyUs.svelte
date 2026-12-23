@@ -12,7 +12,7 @@
     <div class="grid gap-4 sm:grid-cols-2 lg:gap-5" data-reveal>
       {#each whyUs as w}
         <article class="card p-6 lg:p-7">
-          <i class="fa-solid {w.icon} accent text-2xl" aria-hidden="true"></i>
+          <div class="icon-box"><i class="fa-solid {w.icon}" aria-hidden="true"></i></div>
           <h3 class="card-title mt-4">{w.title}</h3>
           <p class="card-copy">{w.desc}</p>
         </article>
