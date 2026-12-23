@@ -3,8 +3,8 @@
 </script>
 
 <section id="faq" class="section">
-  <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
-    <div data-reveal>
+  <div class="wrap">
+    <div class="intro" data-reveal>
       <h2 class="title">Common questions</h2>
       <p class="lead">Something else on your mind? <a href={contact.whatsapp} target="_blank" rel="noreferrer" class="accent font-semibold underline underline-offset-4">Ask us on WhatsApp</a>.</p>
     </div>
@@ -25,7 +25,7 @@
   details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s var(--smooth), opacity .3s, content-visibility .45s allow-discrete; }
   details[open]::details-content { height: auto; opacity: 1; }
   details { border-bottom: 1px solid var(--line); }
-  .list { border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); box-shadow: var(--shadow); padding-inline: 1.4rem; }
+  .list { max-width: 48rem; margin: 2.5rem auto 0; }
   details:last-child { border-bottom: 0; }
   summary { cursor: pointer; list-style: none; transition: color .18s; }
   summary::-webkit-details-marker { display: none; }

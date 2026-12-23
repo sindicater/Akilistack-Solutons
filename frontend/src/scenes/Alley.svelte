@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import { play } from '../lib/sound.js'
   import Runner from './Runner.svelte'
+  import { small } from '../lib/phone.js'
 
   // Brick courses run to the vanishing point at the far end of the alley.
   const VX = 985
@@ -27,12 +28,13 @@
   // His entrance, each time the top of the page comes into view: he sprints in from the dark, skids, turns to face you, and the lamp comes on.
   let act = 'away' // away, run, skid, stand
   let timers = []
-  function enter() {
+  function enter(quiet) {
+    const say = (name) => quiet !== true && play(name)
     timers.forEach(clearTimeout)
     lit = false
     act = 'run'
-    play('run')
-    timers = [[1650, () => (act = 'skid')], [2020, () => { act = 'stand'; lit = true; play('lights') }]].map(([ms, f]) => setTimeout(f, ms))
+    say('run')
+    timers = [[1650, () => (act = 'skid')], [2020, () => { act = 'stand'; lit = true; say('lights') }], ...(small() ? [[13000, () => enter(true)]] : [])].map(([ms, f]) => setTimeout(f, ms))
   }
   onMount(() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches

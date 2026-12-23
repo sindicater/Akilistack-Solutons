@@ -14,6 +14,8 @@
   export let waiting = false // squared up and face down, until somebody starts it
   export let last = false // every card is out, so the next one is a new deck
   export let fill = false // stretch to the height beside it
+  export let player = false // on a phone: one wide card at a time, with Back, Pause and Next
+  export let onback = () => {}
   export let onuse = () => {} // someone touched the deck
   export let onnext = () => next()
   export let onshuffle = () => shuffle()
@@ -97,7 +99,7 @@
     busy = true
     leaving = { id: order[0], dir: side }
     side = 1
-    await wait(100)
+    await wait(player ? 170 : 100)
     order = [...order.slice(1), order[0]]
     leaving = null
     busy = false
@@ -115,8 +117,16 @@
     order = lift(order, id)
   }
 
-  function position(id, order, split, leaving, dragX, waiting) {
+  function position(id, order, split, leaving, dragX, waiting, player) {
     const depth = order.indexOf(id)
+    if (player) {
+      if (leaving?.id === id) return `transform: translateX(${leaving.dir * 112}%) rotate(${leaving.dir * 5}deg); z-index: 50`
+      if (split) return `transform: translate(${(depth % 2 ? 1 : -1) * 14}%, ${depth * 3}px); z-index: ${20 - depth}`
+      if (depth === 0) return `transform: translateX(${dragX}px) rotate(${dragX / 60}deg); z-index: 20`
+      // The next cards wait underneath, like a stack of notifications.
+      const d = Math.min(depth, 2)
+      return `transform: translateY(${d * 8}px) scale(${1 - d * 0.05}); z-index: ${20 - depth}`
+    }
     if (leaving?.id === id) return `transform: translateX(${leaving.dir * 115}%) rotate(${leaving.dir * 14}deg); z-index: 50`
     if (split) {
       const side = depth % 2 ? 1 : -1
@@ -149,20 +159,21 @@
     dragStart = null
     // A tap or a decent swipe moves on; a small nudge springs back.
     const flick = Math.abs(speed) > 0.45 && e.timeStamp - lastT < 80 && speed * dragX > 0
-    side = dragX < -6 ? -1 : 1
-    if (Math.abs(dragX) < 6 || Math.abs(dragX) > 60 || flick) onnext()
+    side = dragX < -6 || player ? -1 : 1
+    if (player && dragX > 6) { if (dragX > 60 || flick) onback(); homing = true; setTimeout(() => (homing = false), 450) }
+    else if (Math.abs(dragX) < 6 || Math.abs(dragX) > 60 || flick) onnext()
     else { homing = true; setTimeout(() => (homing = false), 450) }
     dragX = 0
   }
   function cancel() { dragStart = null; dragX = 0 }
 </script>
 
-<div class="table" class:fill>
+<div class="table" class:fill class:player>
   <slot />
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div class="deck" class:dragging={dragStart !== null} class:homing aria-hidden="true" on:pointerenter={(e) => (hover = e.pointerType === 'mouse')} on:pointerleave={() => (hover = false)} on:pointerdown={down} on:pointermove={move} on:pointerup={up} on:pointercancel={cancel}>
     {#each cards as c, id (id)}
-      <div class="card3d" style={position(id, order, split, leaving, dragX, waiting)}>
+      <div class="card3d" style={position(id, order, split, leaving, dragX, waiting, player)}>
         <div class="inner" class:up={faceUp && (order[0] === id || leaving?.id === id)}>
           <div class="face front">
             <span class="corner">{#if c.logo}<img src={c.logo} alt="" draggable="false" />{:else}<i class="fa-solid {c.icon}"></i>{/if}</span>
@@ -178,12 +189,18 @@
   </div>
   <p class="sr-only" aria-live={playing ? 'off' : 'polite'}>{faceUp ? `${top.name}. ${top.kind}. ${top.desc}` : waiting ? 'The deck is ready to start' : 'Shuffling'}</p>
   <div class="controls">
+    {#if player}
+    <button type="button" class="ctl" on:click={() => { onuse(); onback() }}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Back</button>
+    <button type="button" class="ctl start" on:click={ontoggle}><i class="fa-solid {playing ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i> {playing ? 'Pause' : 'Play'}</button>
+    <button type="button" class="ctl" on:click={() => { onuse(); onnext() }}>Next <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    {:else}
     {#if waiting}<button type="button" class="ctl start" on:click={() => { onuse(); onnext() }}><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Shuffle and start</button>
     {:else}
     <button type="button" class="ctl" on:click={() => { onuse(); onshuffle() }}><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Shuffle</button>
     <button type="button" class="ctl" on:click={() => { onuse(); onnext() }}>Next {last ? 'deck' : 'card'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     {/if}
     <button type="button" class="ctl icon" aria-label={playing ? 'Pause the cards' : 'Let the cards play by themselves'} title={playing ? 'Pause (P)' : 'Play by itself (P)'} on:click={ontoggle}><i class="fa-solid {playing ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i></button>
+    {/if}
     <SoundButton />
   </div>
 </div>
@@ -221,7 +238,23 @@
   .fill { height: 100%; justify-content: center; }
   .table :focus-visible { outline-color: #fff; }
 
-  @media (min-width: 800px) {
+  /* The phone player: the card lies on its side under the picture, and the buttons say what they do. */
+  .player { height: auto; gap: 1.5rem; padding: 1rem .9rem 1rem; border-top: 0; border-radius: 0 0 20px 20px; }
+  .player .deck { width: 100%; max-width: 34rem; height: 7.9rem; }
+  .player .card3d { transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.3, .8, .3, 1); }
+  .player .homing .card3d { transition: transform .45s var(--spring); } .player .dragging .card3d { transition: none; }
+  .player .inner { transform: rotateX(180deg); transition: transform .5s cubic-bezier(.3, .8, .3, 1); } .player .inner.up { transform: none; }
+  .player .front { display: grid; grid-template-columns: 3.6rem 1fr; grid-template-rows: auto auto auto; align-content: center; column-gap: .95rem; justify-items: start; padding: .7rem 1rem; text-align: left; }
+  .player .corner { display: none; }
+  .player .art { grid-row: 1 / -1; align-self: center; width: 3.6rem; height: 3.6rem; border-radius: 14px; background: color-mix(in srgb, var(--card) 12%, #fff); font-size: 1.6rem; } .player .art img { width: 2.3rem; height: 2.3rem; }
+  .player .name { grid-row: 2; grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; font-size: 1.05rem; }
+  .player .kind { grid-row: 1; grid-column: 2; align-self: end; margin: 0; font-size: .75rem; }
+  .player .desc { grid-row: 3; grid-column: 2; min-height: 0; margin-top: .15rem; font-size: .86rem; line-height: 1.38; }
+  .player .back { transform: rotateX(180deg); border-width: 5px; } .player .back img { width: 3.2rem; }
+  .player .controls { display: grid; grid-template-columns: 1fr 1.25fr 1fr 2.9rem; gap: .5rem; width: 100%; max-width: 34rem; }
+  .player .controls :global(.ctl) { justify-content: center; min-height: 2.9rem; padding-inline: .4rem; border-radius: 12px; }
+
+  @media (min-width: 1024px) {
     .deck { width: 236px; height: 334px; }
   }
 </style>

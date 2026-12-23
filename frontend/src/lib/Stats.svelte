@@ -30,17 +30,13 @@
   })
 </script>
 
-<section class="band" bind:this={section} aria-label="At a glance">
-  <dl class="wrap grid grid-cols-2 gap-4 py-10 lg:grid-cols-4 lg:py-12">
+<section bind:this={section} aria-label="At a glance">
+  <dl class="wrap grid grid-cols-2 gap-x-4 gap-y-9 py-10 text-center lg:grid-cols-4 lg:py-14">
     {#each stats as s, i}
-      <div class="stat flex flex-col-reverse justify-end">
-        <dt class="muted mt-1.5 text-sm font-medium">{s.label}</dt>
-        <dd class="text-3xl font-bold tabular-nums tracking-tight sm:text-4xl"><span aria-hidden="true">{shown[i]}</span><span class="sr-only">{s.value}</span></dd>
+      <div class="flex flex-col-reverse justify-end">
+        <dt class="muted mt-2 text-[.95rem]">{s.label}</dt>
+        <dd class="text-4xl font-bold tabular-nums tracking-tight sm:text-5xl"><span aria-hidden="true">{shown[i]}</span><span class="sr-only">{s.value}</span></dd>
       </div>
     {/each}
   </dl>
 </section>
-
-<style>
-  .stat { padding: 1.15rem 1.35rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface); box-shadow: var(--shadow); }
-</style>

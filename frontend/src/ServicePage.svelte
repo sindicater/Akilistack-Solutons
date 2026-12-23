@@ -89,6 +89,11 @@
   .full .inner { pointer-events: none; } .full .words { pointer-events: auto; }
   .full .backdrop { top: auto; height: 33rem; }
 
+  @media (max-width: 639px) {
+    .opening { padding-top: 6.4rem; } .inner { gap: 2.25rem; }
+    .words .lead { margin-top: .9rem !important; font-size: 1rem; line-height: 1.55; } .words .flex { margin-top: 1.35rem; gap: .6rem; }
+    .full { padding-bottom: 31rem; }
+  }
   @media (min-width: 1024px) {
     .opening { display: flex; align-items: center; min-height: min(860px, 100vh); padding-block: 6.5rem 3.5rem; }
     .inner { grid-template-columns: 1fr 1.15fr; gap: 3.5rem; }

@@ -1,5 +1,5 @@
 <script>
-  import './classic.css'
+  import './home.css'
   import { onMount } from 'svelte'
   import Navbar from './lib/Navbar.svelte'
   import Hero from './lib/Hero.svelte'
@@ -23,23 +23,7 @@
     if (target) target.scrollIntoView({ behavior: 'instant' })
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduceMotion || !('IntersectionObserver' in window)) return
-
-    const done = reveal()
-
-    // The services section replays its entrance (cards slide, logos roll) on every visit.
-    const replay = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => entry.target.classList.toggle('motion-visible', entry.isIntersecting))
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
-    document.querySelectorAll('#services, .service-card').forEach((item, index) => {
-      item.classList.add('motion-reveal')
-      if (item.matches('.service-card')) item.classList.add(index % 2 ? 'motion-from-right' : 'motion-from-left')
-      item.style.setProperty('--motion-delay', `${(index % 3) * 45}ms`)
-      replay.observe(item)
-    })
-
-    return () => { done(); replay.disconnect() }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) return reveal()
   })
 </script>
 
@@ -49,16 +33,16 @@
   <Hero />
   <Stats />
   <Services />
-  <CustomCTA />
   <Approach />
-  <About />
   <WhyUs />
+  <About />
+  <CustomCTA />
   <Faq />
   <Contact />
 </main>
 <Footer />
 <Dock />
-<WhatsAppButton docked />
+<WhatsAppButton />
 
 <style>
   .skip { position: fixed; top: .75rem; left: .75rem; z-index: 100; transform: translateY(-200%); }

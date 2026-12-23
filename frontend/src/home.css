@@ -1,0 +1,21 @@
+/* The home page: white, flat and quiet. One idea per section, colour only where something can be clicked. */
+:root:not([data-service]) {
+  --radius: 10px;
+  --round: 20px;
+  --bg-alt: #f5f7f8;
+  --lip: 0 0 #0000;
+  --shadow: 0 0 #0000;
+}
+:root:not([data-service]) .btn-primary { background: var(--btn); box-shadow: none; }
+:root:not([data-service]) .btn-primary:hover { background: var(--btn-hover); }
+:root:not([data-service]) .texture { background: var(--bg-alt); border: 0; }
+:root:not([data-service]) .icon-box { background: var(--accent-soft); box-shadow: none; }
+
+.section { padding-block: 4rem; }
+.title { font-size: clamp(1.8rem, 3.1vw, 2.6rem); }
+.lead { font-size: 1.0625rem; line-height: 1.6; }
+/* A centred heading with one line under it */
+.intro { max-width: 40rem; margin-inline: auto; text-align: center; }
+.intro .lead { margin-inline: auto; margin-top: .85rem; }
+@media (min-width: 640px) { .section { padding-block: 5rem; } }
+@media (min-width: 1024px) { .section { padding-block: 5.75rem; } }

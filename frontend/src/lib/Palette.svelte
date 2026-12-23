@@ -2,11 +2,9 @@
   import { onMount, tick } from 'svelte'
   import { contact, services } from './data.js'
   import { paletteOpen } from './palette.js'
-  import { switchTheme } from './theme.js'
 
   // Jump anywhere on the site from the keyboard: Ctrl K, or ⌘K on a Mac.
   export let home = true
-  export let themed = home // pages that come in light and dark
   const base = home ? '' : '/'
 
   let dialog
@@ -25,8 +23,7 @@
     { group: 'Actions', icon: 'fa-solid fa-paper-plane', label: 'Start a project', words: 'contact form quote demo message', href: '#contact' },
     { group: 'Actions', icon: 'fa-brands fa-whatsapp', label: 'Chat on WhatsApp', words: `message ${contact.phone}`, href: contact.whatsapp, away: true },
     { group: 'Actions', icon: 'fa-solid fa-phone', label: 'Call us', hint: contact.phone, words: 'phone telephone', href: contact.tel },
-    { group: 'Actions', icon: 'fa-solid fa-copy', label: 'Copy email address', hint: contact.email, words: 'mail', act: copy },
-    ...(themed ? [{ group: 'Actions', icon: 'fa-solid fa-circle-half-stroke', label: 'Switch light or dark', words: 'theme mode night colour', act: () => { close(); switchTheme() } }] : [])
+    { group: 'Actions', icon: 'fa-solid fa-copy', label: 'Copy email address', hint: contact.email, words: 'mail', act: copy }
   ]
 
   // Every word typed must be found; names that start with it come first.

@@ -2,20 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Set theme + reset scroll before paint: no colour flash, and the page always opens at the top on reload -->
-    <script>
-      (function () {
-        try {
-          // Always start reloads at the top (ignore the browser's saved scroll position).
-          if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-
-          var q = new URLSearchParams(location.search).get('theme')
-          var saved = q || localStorage.getItem('theme')
-          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
-          if (dark) document.documentElement.classList.add('dark')
-        } catch (e) {}
-      })()
-    </script>
+    <!-- Reloads always open at the top -->
+    <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'</script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Akilistack Solutions — If you can imagine it, we can build it</title>
@@ -24,8 +12,7 @@
       content="Akilistack Solutions builds custom software, cybersecurity and digital systems for organisations across Kenya. Custom solutions for custom problems — if you can imagine it, we can build it. Smart Thinking, Secure Solutions. Nairobi, Kenya."
     />
 
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d1b15" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Akilistack Solutions" />
     <meta property="og:title" content="Akilistack Solutions — If you can imagine it, we can build it" />

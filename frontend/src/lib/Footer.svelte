@@ -6,15 +6,15 @@
   const base = home ? '' : '/'
 
   const year = new Date().getFullYear()
-  const company = [['How we work', '#approach'], ['About', '#about'], ['Why us', '#why'], ['FAQ', '#faq'], ['Contact', '#contact']]
+  const company = [['How we work', '#approach'], ['Why us', '#why'], ['About', '#about'], ['FAQ', '#faq'], ['Contact', '#contact']]
 </script>
 
-<footer class="foot">
+<footer class="foot" class:light={home}>
   <div class="wrap grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1.2fr_.8fr_1.2fr]">
     <div>
-      <Brand onDark {home} />
+      <Brand onDark={!home} {home} />
       <p class="mt-5 max-w-xs text-[.95rem] leading-relaxed">Custom software, cybersecurity and digital systems for organisations across Kenya.</p>
-      <p class="mt-4 font-semibold text-white">Smart thinking, secure solutions.</p>
+      <p class="mt-4 slogan font-semibold">Smart thinking, secure solutions.</p>
     </div>
     <div>
       <h2>Services</h2>
@@ -46,9 +46,12 @@
 
 <style>
   .foot { background: var(--foot); color: rgba(255, 255, 255, .72); }
-  h2 { color: #fff; font-weight: 600; }
+  h2, .slogan { color: #fff; font-weight: 600; }
   ul { margin-top: 1rem; display: grid; gap: .65rem; font-size: .95rem; }
   a { transition: color .18s; }
   ul a:hover { color: #fff; }
   .bottom { border-top: 1px solid rgba(255, 255, 255, .12); }
+  .light { background: var(--bg-alt); color: var(--muted); border-top: 1px solid var(--line); }
+  .light h2, .light .slogan, .light :global(a[aria-label]), .light ul a:hover { color: var(--ink); }
+  .light .bottom { border-color: var(--line); }
 </style>

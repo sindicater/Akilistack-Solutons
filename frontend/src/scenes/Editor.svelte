@@ -1,7 +1,8 @@
 <script>
   import { onMount } from 'svelte'
   import WindowBar from '../lib/WindowBar.svelte'
-  import { play } from '../lib/sound.js'
+  import { play as sound } from '../lib/sound.js'
+  import { small } from '../lib/phone.js'
 
   // [text, colour class] pieces, line by line. `step` marks when part of the preview appears.
   const lines = [
@@ -33,39 +34,47 @@
   const shifted = { '(': '9', ')': '0', '{': '[', '}': ']', '>': '.', '<': ',' }
 
   let typed = 0
-  let stage = 'shut' // then open, boot and work
+  let stage = 'shut' // then turn, open, boot and work
   let el
   let timers = []
   let typing
+  let rounds = 0 // the first is heard; on a phone the rest follow quietly, over and over
+  let onScreen = true
+  const play = (name) => rounds < 2 && sound(name)
   $: pressed = stage === 'work' && typed && typed < total ? text.slice(typed - 2, typed).map((c) => shifted[c] ?? c) : []
 
   const stop = () => { timers.forEach(clearTimeout); clearInterval(typing); timers = [] }
   const at = (ms, fn) => timers.push(setTimeout(fn, ms))
   function show(wait) {
-    at(wait, () => (stage = 'open'))
-    at(wait + 650, () => { stage = 'boot'; play('boot') })
-    at(wait + 1900, () => (stage = 'work'))
-    at(wait + 2300, () => {
+    rounds += 1
+    at(wait, () => (stage = 'turn'))
+    at(wait + 800, () => (stage = 'open')) // the lid lifts while the last of the turn slows down
+    at(wait + 1500, () => { stage = 'boot'; play('boot') })
+    at(wait + 2750, () => (stage = 'work'))
+    at(wait + 3150, () => {
       typing = setInterval(() => {
         typed = Math.min(total, typed + 2)
-        if (typed === total) { clearInterval(typing); play('ding') }
+        if (typed === total) { clearInterval(typing); play('ding'); if (small()) loop() }
       }, 32)
     })
   }
-  // Shuts the lid and starts over.
+  function loop() { at(6000, () => (onScreen && !document.hidden ? again() : loop())) }
+  // Shuts the lid, turns the laptop away and starts over.
   function again() {
     stop()
     typed = 0
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage = 'work'; at(300, () => (typed = total)); return }
     stage = 'shut'
-    show(800)
+    show(900)
   }
   onMount(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage = 'work'; typed = total; return }
     // On a phone the laptop is further down, so it waits to be seen.
     const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); show(450) } }, { threshold: 0.35 })
     seen.observe(el)
-    return () => { seen.disconnect(); stop() }
+    const watch = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting))
+    watch.observe(el)
+    return () => { seen.disconnect(); watch.disconnect(); stop() }
   })
 
   function visible(line, i, typed) {
@@ -76,6 +85,7 @@
 
 <div class="scene" bind:this={el}>
   <div class="laptop is-{stage}" aria-hidden="true">
+    <div class="turn">
     <div class="lid">
       <div class="back"><img src="/logo-mark-white.webp" alt="" /></div>
       <div class="front">
@@ -100,21 +110,26 @@
       </div>
     </div>
     <div class="base">
+      {#each [2, 4, 6, 8, 10, 12] as z}<div class="slab" style="transform: translateZ(-{z}px)"></div>{/each}
       <div class="keys">{#each rows as row}<div>{#each row as [k, w]}<span style="flex-grow:{w}" class:down={k && pressed.includes(k)}></span>{/each}</div>{/each}</div>
       <div class="pad"></div>
       <div class="edge"></div>
     </div>
+    </div>
     <div class="floor"></div>
   </div>
-  <button type="button" class="replay" on:click={again}><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Build it again</button>
+  <button type="button" class="replay" on:click={() => { rounds = 0; again() }}><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Build it again</button>
 </div>
 
 <style>
   /* A laptop in real perspective: the lid turns on its hinge and the keyboard lies flat in front of it. */
-  .laptop { --w: 84%; --lift: -26.5%; --tilt: 73deg; display: flow-root; position: relative; pointer-events: none; perspective: 2100px; perspective-origin: 50% 20%; transform-style: preserve-3d; }
+  .laptop { --w: 84cqw; --lift: -26.5%; --tilt: 73deg; container-type: inline-size; position: relative; pointer-events: none; perspective: 2100px; perspective-origin: 50% 20%; }
+  /* The whole laptop turns about an upright line through the middle of its keyboard, as if on a turntable. */
+  .turn { --deep: calc(var(--w) / 1.52); display: flow-root; transform-style: preserve-3d; transform-origin: 50% calc(var(--deep) * 1.146) calc(var(--deep) * .478); transform: rotate3d(0, -.956, .292, 0deg); transition: transform 1.7s cubic-bezier(.3, .3, .1, 1); }
+  .is-shut .turn { transform: rotate3d(0, -.956, .292, 205deg); transition: transform .85s cubic-bezier(.5, 0, .4, 1); }
   .lid, .base { position: relative; width: var(--w); margin-inline: auto; aspect-ratio: 1.52; transform-style: preserve-3d; }
   .lid { z-index: 1; transform-origin: 50% 100%; transition: transform 1.25s cubic-bezier(.3, .05, .15, 1); }
-  .is-shut .lid { transform: rotateX(-106.5deg); transition: transform .7s cubic-bezier(.5, 0, .5, 1); }
+  .is-shut .lid, .is-turn .lid { transform: rotateX(-106.5deg); transition: transform .7s cubic-bezier(.5, 0, .5, 1); }
   .front, .back { position: absolute; inset: 0; border-radius: 3.2% / 4.8%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .back { display: grid; place-items: center; background: linear-gradient(200deg, #8d879c, #c9c5d5 55%, #a29cb1); transform: rotateX(180deg) translateZ(1px); }
   .back img { width: 17%; }
@@ -123,7 +138,7 @@
 
   .screen { position: relative; height: 100%; overflow: hidden; border-radius: 1.4cqw; box-shadow: 0 0 0 .45cqw #15111f; background: radial-gradient(70% 90% at 15% 0, #6a4bc0, transparent 70%), radial-gradient(70% 90% at 100% 100%, #3d7a52, transparent 65%), #2a2145; }
   .screen::after { content: ''; position: absolute; z-index: 4; inset: 0; background: #07050c; opacity: 0; transition: opacity .35s; pointer-events: none; }
-  .is-shut .screen::after, .is-open .screen::after { opacity: 1; }
+  .is-shut .screen::after, .is-turn .screen::after, .is-open .screen::after { opacity: 1; }
   .start { position: absolute; z-index: 2; inset: 0; display: grid; align-content: center; justify-items: center; gap: 5cqw; background: #0c0915; transition: opacity .35s; }
   .start img { width: 17cqw; }
   .load { width: 26cqw; height: .9cqw; overflow: hidden; border-radius: 9px; background: #342b4d; }
@@ -154,6 +169,8 @@
   .booking p { margin-top: 2.2cqw; font-size: 2.3cqw; font-weight: 600; color: #2c7a35; white-space: nowrap; }
 
   .base { margin-bottom: var(--lift); /* lying flat it takes up less height */ padding: 3% 4% 2.4%; border-radius: 1.2% 1.2% 3.6% 3.6% / 1.8% 1.8% 5.4% 5.4%; background: linear-gradient(#9d97ab, #cfcbd9 60%, #b7b2c4); transform: rotateX(var(--tilt)); transform-origin: 50% 0; }
+  /* Thin plates stacked under the keyboard give the sides and back their thickness. */
+  .slab { position: absolute; inset: 0; border-radius: inherit; background: #a7a1b5; }
   .keys { display: grid; gap: 1.4% 0; height: 58%; grid-template-rows: repeat(5, 1fr); padding: 1.2%; border-radius: 10px; background: #0f0c18; }
   .keys div { display: flex; gap: .9%; }
   .keys span { flex: 1 1 0; border-radius: 4px; background: #2a2439; box-shadow: inset 0 -2px 0 #191425; transition: background-color .3s, box-shadow .3s; }
@@ -165,8 +182,10 @@
   .is-boot .base::after, .is-work .base::after { opacity: 1; }
   .floor { position: absolute; z-index: -1; left: 2%; right: 2%; bottom: -4%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); }
 
-  .replay { display: block; margin: 1.7rem auto 0; font-weight: 600; color: #a6e36b; }
+  .replay { display: block; margin: 1.7rem auto 0; font-weight: 600; color: #a6e36b; transition: opacity .25s; }
+  /* The turning laptop sweeps over this button, so it steps aside. */
+  .is-shut ~ .replay, .is-turn ~ .replay { opacity: 0; }
   .replay:hover { text-decoration: underline; text-underline-offset: 4px; }
-  @media (max-width: 640px) { .laptop { --w: 88%; --lift: -31%; } }
+  @media (max-width: 640px) { .laptop { --w: 88cqw; --lift: -31%; } }
   @media (min-width: 1024px) { .laptop { max-width: max(26rem, (100vh - 14.5rem) * 1.2); margin-inline: auto; } }
 </style>

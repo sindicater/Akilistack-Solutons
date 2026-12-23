@@ -1,4 +1,6 @@
 <script>
+  import { onMount } from 'svelte'
+  import { small, calm } from '../lib/phone.js'
   import { play } from '../lib/sound.js'
   import CableRun from './network/CableRun.svelte'
   // Position in % of the sheet; `up` is the device it depends on.
@@ -14,6 +16,22 @@
   ]
   const by = Object.fromEntries(nodes.map((n) => [n.id, n]))
   let failed = null
+  let touched = 0
+  let plan
+  // On a phone the plan shows what it does: a device drops, the alert appears, and it comes back.
+  onMount(() => {
+    if (!small() || calm()) return
+    const order = ['a', 'fw', 'srv', 'c', 'core', 'ups', 'b']
+    let turn = 0
+    let seen = false
+    const watch = new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.3 })
+    watch.observe(plan)
+    const timer = setInterval(() => {
+      if (!seen || document.hidden || Date.now() - touched < 9000) return
+      failed = failed ? null : order[turn++ % order.length]
+    }, 2700)
+    return () => { clearInterval(timer); watch.disconnect() }
+  })
 
   const cut = (n, f) => { for (let c = n; c; c = by[c.up]) if (c.id === f) return true; return false }
   $: affected = failed ? nodes.filter((n) => n.id !== failed && cut(n, failed)) : []
@@ -23,7 +41,7 @@
 
 <div class="plan">
   <CableRun offline={cut(by.c, failed)} />
-  <div class="sheet">
+  <div class="sheet" bind:this={plan}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {#each nodes.filter((n) => n.up) as n, i}
         <path d={run(n)} class="cable" class:down={cut(n, failed)} />
@@ -31,7 +49,7 @@
       {/each}
     </svg>
     {#each nodes as n}
-      <button type="button" class="node" class:failed={failed === n.id} class:lost={failed && failed !== n.id && cut(n, failed)} style="left:{n.x}%; top:{n.y}%" aria-pressed={failed === n.id} on:click={() => { failed = failed === n.id ? null : n.id; play(failed ? 'down' : 'up') }}>
+      <button type="button" class="node" class:failed={failed === n.id} class:lost={failed && failed !== n.id && cut(n, failed)} style="left:{n.x}%; top:{n.y}%" aria-pressed={failed === n.id} on:click={() => { touched = Date.now(); failed = failed === n.id ? null : n.id; play(failed ? 'down' : 'up') }}>
         <i class="fa-solid {n.icon}" aria-hidden="true"></i><span>{n.name}</span>
       </button>
     {/each}
@@ -39,7 +57,7 @@
   <div class="status" class:alert={failed} role="status">
     <i class="fa-solid {failed ? 'fa-bell' : 'fa-circle-check'}" aria-hidden="true"></i>
     {#if failed}<span><b>{by[failed].name} offline.</b> {affected.length ? `Also cut off: ${affected.map((n) => n.name).join(', ')}.` : 'Nothing else affected.'} Alert sent.</span>
-    {:else}<span><b>All devices online.</b> Click one to take it down.</span>{/if}
+    {:else}<span><b>All devices online.</b> Pick one to take it down.</span>{/if}
   </div>
 </div>
 

@@ -5,6 +5,7 @@
   import WindowBar from './WindowBar.svelte'
   import CardTable from './CardTable.svelte'
   import { chosen } from './data.js'
+  import { whenSmall } from './phone.js'
 
   export let chapters
   export let scenes // one drawing per chapter, by id
@@ -34,6 +35,13 @@
   let staged = false // the people are on stage; they leave once the picture is scrolled away
   let hover = false
   let auto
+  let player = false // on a phone the story plays like a video: picture, card and buttons on one screen
+  let strip // the row of chapter names
+  $: clock = player && !calm // the progress line keeps the time there; elsewhere a timer does
+  $: rolling = playing && inView && staged
+  // Keep the chapter that is playing in the middle of the row.
+  $: if (player && strip) centre(at)
+  function centre(i) { const p = strip.children[i]; strip.scrollTo({ left: p.offsetLeft - (strip.clientWidth - p.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }) }
 
   $: if (faceUp) reveal(at, order[0])
   $: chapter = chapters[at]
@@ -109,8 +117,20 @@
     else if (chapters[e.key - 1]) byHand(() => open(e.key - 1))
   }
 
+  // On a phone, a tap on the picture pauses it like a video, and a swipe moves on or back.
+  let from = null
+  function press(e) { from = player ? [e.clientX, e.clientY] : null }
+  function lift(e) {
+    if (!from) return
+    const [x, y] = [e.clientX - from[0], e.clientY - from[1]]
+    from = null
+    if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y)) byHand(x < 0 ? next : back)
+    else if (Math.abs(x) < 10 && Math.abs(y) < 10) toggle()
+  }
+
   // Things in the picture can be poked: they jump and make their noise.
   function poke(e) {
+    if (player) return
     const el = e.target.closest('[data-sound]')
     if (!el) return
     hold()
@@ -120,7 +140,8 @@
 
   onMount(() => {
     calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    auto = autoplay(() => playing && visible && !hover && !busy, step, 0)
+    const unwatch = whenSmall((yes) => { player = yes; if (yes && !calm) playing = true })
+    auto = autoplay(() => !clock && playing && visible && !hover && !busy, step, 0)
     let started = false
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
@@ -136,13 +157,15 @@
     const stageObserver = new IntersectionObserver(([entry]) => {
       inView = entry.intersectionRatio >= 0.35
       if (!entry.isIntersecting) staged = false
+      // The player has its own sound button, so the floating ones step aside while it is watched.
+      document.documentElement.classList.toggle('watching', player && inView)
       greetStage()
     }, { rootMargin: '-72px 0px 0px', threshold: [0, 0.35] }) // the menu bar covers the top 72px
     // A deck that is just being opened sends its own people in.
     function greetStage() { if (inView && started && !staged && !busy && !pending) arrive() }
     observer.observe(root)
     stageObserver.observe(stage)
-    return () => { auto.stop(); observer.disconnect(); stageObserver.disconnect() }
+    return () => { unwatch(); document.documentElement.classList.remove('watching'); auto.stop(); observer.disconnect(); stageObserver.disconnect() }
   })
 </script>
 
@@ -152,7 +175,7 @@
   <div class="wrap">
     <div class="head"><h2 class="title">{heading}</h2><p class="lead">{intro}</p></div>
 
-    <div class="piles" class:split class:many={chapters.length > 5} style="--n:{chapters.length}" role="group" aria-label="Chapters">
+    <div class="piles" class:split class:many={chapters.length > 5} bind:this={strip} style="--n:{chapters.length}" role="group" aria-label="Chapters">
       {#each chapters as c, i}
         <button type="button" class="pile" class:now={i === at} aria-pressed={i === at} style="--c:{c.c}; --k:{c.card}; --from:{((chapters.length - 1) / 2 - i) * 100}%; --tilt:{(i - (chapters.length - 1) / 2) * 5}deg" on:click={() => byHand(() => open(i))}>
           <i class="fa-solid {seen[i].every(Boolean) ? 'fa-check' : c.icon}" aria-hidden="true"></i>
@@ -165,7 +188,7 @@
       <div class="stage" bind:this={stage}>
         <WindowBar title={chapter.name} />
         <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-        <svg viewBox="0 20 800 584" preserveAspectRatio="xMidYMid slice" class:empty={!staged} aria-hidden="true" on:click={poke}>
+        <svg viewBox="0 20 800 584" preserveAspectRatio="xMidYMid slice" class:empty={!staged} aria-hidden="true" on:click={poke} on:pointerdown={press} on:pointerup={lift} on:pointercancel={() => (from = null)}>
           <defs>
             <linearGradient id="h-coat" x2="0" y2="1"><stop stop-color="#3a2e23" /><stop offset="1" stop-color="#14110f" /></linearGradient>
             <linearGradient id="h-dog" x2="0" y2="1"><stop stop-color="#352a22" /><stop offset="1" stop-color="#0f0d0c" /></linearGradient>
@@ -181,10 +204,19 @@
           <rect width="800" height="620" fill="url(#h-sky)" />
           {#key entrance}<g class="scene"><svelte:component this={scenes[chapter.id]} {on} /></g>{/key}
         </svg>
+        {#if player}
+          <span class="paused" class:on={!playing} aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+          <div class="progress" class:rolling aria-hidden="true">
+            {#key `${at} ${waiting} ${count}`}
+              {#if waiting && clock}<b on:animationend={() => start()}></b>{/if}
+              {#each chapter.cards as _, i}<span class:full={i < count - (clock ? 1 : 0)}>{#if clock && !waiting && i === count - 1}<i style="--t:{count === 4 ? 5.2 : 3.6}s" on:animationend={next}></i>{/if}</span>{/each}
+            {/key}
+          </div>
+        {/if}
         <p class="caption" aria-live={playing ? 'off' : 'polite'}>{count === 4 ? chapter.done : chapter.line}</p>
       </div>
 
-      <CardTable fill bind:this={table} cards={chapter.cards} bind:order bind:faceUp bind:busy bind:hover {calm} {playing} {waiting} last={count === 4} onuse={hold} onnext={next} onshuffle={shuffle} ontoggle={toggle}>
+      <CardTable fill bind:this={table} cards={chapter.cards} bind:order bind:faceUp bind:busy bind:hover {calm} {playing} {waiting} last={count === 4} {player} onback={() => byHand(back)} onuse={hold} onnext={next} onshuffle={shuffle} ontoggle={toggle}>
         <ul class="names on-table">
           {#each chapter.cards as c, i}
             <li><button type="button" class="chip" class:on={faceUp && order[0] === i} aria-pressed={faceUp && order[0] === i} on:click={() => byHand(() => show(i))}>{c.name}</button></li>
@@ -195,7 +227,7 @@
 
     <div class="foot">
       <a href="#contact" class="btn btn-primary">{cta}</a>
-      <p class="muted">{note} Click things in the picture to hear them.<slot /></p>
+      <p class="muted">{note} {player ? 'Tap the picture to pause it. Swipe to move on.' : 'Click things in the picture to hear them.'}<slot /></p>
     </div>
   </div>
 </section>
@@ -249,11 +281,34 @@
   /* Leaves the bottom middle free for the sound button */
   @media (min-width: 1024px) { .foot { flex-wrap: nowrap; justify-content: space-between; } .foot .muted { width: calc(50% - 8.5rem); text-align: right; } }
 
-  /* Seven decks: two even rows on a phone, and room for the names on a tablet or small laptop. */
-  @media (max-width: 767px) { .piles.many { grid-template-columns: repeat(4, minmax(0, 1fr)); } .piles.many .pile { font-size: .7rem; } }
+  /* On a phone or tablet: chapters in one row to swipe through, then the player. */
+  @media (max-width: 1023px) {
+    .head .lead { margin-top: .75rem; font-size: 1rem; }
+    .piles { display: flex; gap: .5rem; margin: 1.4rem -1.5rem 0; padding: 0 1.5rem .35rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .piles::-webkit-scrollbar { display: none; }
+    .piles .pile, .piles.many .pile { flex: none; flex-direction: row; gap: .5rem; min-height: 2.75rem; padding: 0 .95rem; border-radius: 99px; font-size: .88rem; box-shadow: none; transform: none; }
+    .pile i { font-size: 1rem; }
+    .board { gap: 0; margin: 1rem auto 0; max-width: 44rem; }
+    .stage { position: relative; border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: none; }
+    .stage svg { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+    .stage :global([data-sound]) { cursor: default; }
+    .caption { border-top: 0; min-height: 3.9rem; padding: .6rem 1rem; font-size: 1rem; }
+    .names { display: none; }
+  }
+  @media (max-width: 639px) { .board { margin-inline: -.75rem; } .head .lead { display: none; } }
+  /* Four lengths of line, one for each card, filling as the story plays. */
+  .progress { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 1px; }
+  .progress span { height: 5px; overflow: hidden; background: color-mix(in srgb, var(--c) 28%, var(--line-strong)); }
+  .progress .full { background: var(--c); }
+  .progress span i { display: block; height: 100%; background: var(--c); transform-origin: 0 50%; animation: fill var(--t) linear both paused; }
+  .progress b { position: absolute; width: 0; animation: fill 1.7s linear both paused; } /* a moment for the scene to set itself */
+  .rolling i, .rolling b { animation-play-state: running !important; }
+  @keyframes fill { from { transform: scaleX(0); } }
+  .paused { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 4.6rem; height: 4.6rem; margin: -3.4rem 0 0 -2.3rem; border-radius: 50%; background: rgba(10, 16, 24, .62); color: #fff; font-size: 1.6rem; opacity: 0; scale: 1.35; transition: opacity .2s, scale .4s var(--spring); pointer-events: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .paused i { translate: 2px 0; }
+  .paused.on { opacity: 1; scale: 1; }
   @media (min-width: 1024px) and (max-width: 1199px) { .piles.many { gap: .7rem; } .piles.many .pile { gap: .4rem; font-size: .82rem; } }
-  @media (min-width: 768px) and (max-width: 1023px) { .piles.many .pile { flex-direction: column; gap: .4rem; font-size: .8rem; } .piles.many { gap: .7rem; } }
-  @media (min-width: 768px) { .pile { flex-direction: row; justify-content: center; gap: .65rem; font-size: .95rem; } .piles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1rem; } }
+  @media (min-width: 1024px) { .pile { flex-direction: row; justify-content: center; gap: .65rem; font-size: .95rem; } .piles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1rem; } }
   @media (min-width: 1024px) {
     /* Tight enough for the scene, cards and buttons to share one laptop screen. */
     .heist { padding-block: 2.25rem 5rem; }

@@ -34,6 +34,7 @@
   --cell-line: #ffffff;
   --bad: #b3261e;
 }
+/* The base for service pages that are dark by design. There is no light and dark switch. */
 .dark {
   --bg: #0d1b15;
   --bg-alt: #11231b;
@@ -62,7 +63,8 @@
   body { @apply font-sans antialiased; background: var(--bg); color: var(--ink); }
   /* The menu bar floats over a section's own top padding, so jumping to one lines up with its edge. */
   section[id] { scroll-margin-top: 0; }
-  #tools { scroll-margin-top: 4.5rem; }
+  @media (min-width: 640px) { #tools { scroll-margin-top: 4.5rem; } }
+  @media (max-width: 639px) { #tools { scroll-margin-top: -2.4rem; } }
   ::selection { background: rgba(19, 168, 158, .28); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
   button { touch-action: manipulation; }
@@ -88,8 +90,8 @@
   .btn { @apply inline-flex items-center justify-center gap-2.5 whitespace-nowrap px-6 py-3 font-semibold; border: 1px solid transparent; border-radius: var(--radius); transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s, scale .45s var(--spring); }
   .btn:active { scale: .965; transition-duration: .2s, .2s, .2s, .2s, 70ms; }
   .btn i { font-size: .9em; }
-  .btn .fa-arrow-right, .classic-btn .fa-arrow-right { transition: translate .45s var(--spring); }
-  .btn:hover .fa-arrow-right, .classic-btn:hover .fa-arrow-right { translate: 3px 0; }
+  .btn .fa-arrow-right { transition: translate .45s var(--spring); }
+  .btn:hover .fa-arrow-right { translate: 3px 0; }
   .btn-primary { background: linear-gradient(rgba(255, 255, 255, .07), transparent) var(--btn); color: var(--btn-ink); box-shadow: var(--lip), 0 1px 2px rgba(0, 0, 0, .16), 0 6px 16px -8px color-mix(in srgb, var(--btn) 70%, transparent); }
   .btn-primary:hover { background-color: var(--btn-hover); }
   .btn-ghost { border-color: var(--line-strong); color: var(--ink); }
@@ -138,23 +140,13 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-html:not(.theme-switching) .site-header { view-transition-name: site-header; }
-html:not(.theme-switching) .site-header [aria-current='page'] .line { view-transition-name: current-page; }
+.site-header { view-transition-name: site-header; }
+.site-header [aria-current='page'] .line { view-transition-name: current-page; }
 ::view-transition-group(*) { animation-duration: .32s; animation-timing-function: var(--smooth); }
 ::view-transition-old(root) { animation: page-out .12s ease-out both; }
 ::view-transition-new(root) { animation: page-in .3s var(--smooth) both; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
-
-/* Circular theme switch that expands from the toggle button. */
-.theme-switching::view-transition-old(root),
-.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.theme-switching::view-transition-old(root) { z-index: 0; }
-.theme-switching::view-transition-new(root) { z-index: 1; animation: theme-ripple .42s cubic-bezier(.4, 0, .1, 1); }
-@keyframes theme-ripple {
-  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
-  to { clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

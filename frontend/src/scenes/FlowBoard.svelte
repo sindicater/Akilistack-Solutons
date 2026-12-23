@@ -71,6 +71,8 @@
   /* On a phone the belt comes between the words and the card; on a computer it stands on the bottom edge. */
   .floor { order: -1; min-width: 0; margin-top: -1rem; }
   :global(html.theme-flow section.opening.drawing .words) { order: -2; }
+  /* One row of names to swipe through on a phone */
+  @media (max-width: 639px) { .tabs { flex-wrap: nowrap; margin-inline: -1.3rem; padding-inline: 1.3rem; overflow-x: auto; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; } .tabs button { flex: none; } }
   @media (min-width: 1024px) {
     .floor { order: 0; grid-column: 1 / -1; margin-top: 0; }
     :global(html.theme-flow section.opening.drawing) { align-items: stretch; padding: 5.8rem 0 0; }

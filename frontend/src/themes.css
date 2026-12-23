@@ -52,3 +52,14 @@
 .on-table .chip.on { border-color: #fff; background: #fff; color: #17120d; }
 /* On the two light pages the pale deck colours would be hard to see */
 .theme-ict .heist .pile:not(.now) i, .theme-flow .heist .pile:not(.now) i { color: var(--k); }
+
+/* On a phone the points become short rows, so the story is never far away. */
+@media (max-width: 639px) {
+  .work { gap: .65rem; margin-top: 1.6rem; }
+  .work.work li { display: grid; grid-template-columns: 1.9rem 1fr; column-gap: .9rem; align-items: start; padding-block: 1.05rem; padding-left: 1.15rem; }
+  .theme-ict .work.work li { padding-inline: 1.9rem; }
+  .work.work i { grid-row: 1 / 3; margin-top: .1rem; font-size: 1.25rem; text-align: center; }
+  .work.work h3 { margin-top: 0; font-size: 1.12rem; }
+  .work.work p { margin-top: .2rem; font-size: .94rem; line-height: 1.5; }
+  .section { padding-block: 3.75rem; }
+}

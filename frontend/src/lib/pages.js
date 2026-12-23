@@ -18,7 +18,7 @@ export const pages = {
   },
   network: {
     title: 'See the fault before the phone rings.',
-    lead: 'Live monitoring for switches, servers, firewalls and UPS units, with an alert the moment something drops. Try it: click any device to take it offline.',
+    lead: 'Live monitoring for switches, servers, firewalls and UPS units, with an alert the moment something drops. Try it: pick any device to take it offline.',
     cta: 'Plan your network',
     workTitle: 'What goes on the drawing',
     work: [

@@ -6,7 +6,7 @@
 
   // The bar of apps at the bottom of the home page. Icons grow as the pointer nears them.
   let dock
-  let away = false // out of the way once the contact form or footer is on screen
+  let away = false // it belongs to the opening screen, and leaves once that is scrolled past
   let near = false
 
   const REACH = 150 // pixels either side of the pointer that react
@@ -25,12 +25,8 @@
   }
 
   onMount(() => {
-    const seen = new Set()
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)))
-      away = seen.size > 0
-    }, { rootMargin: '0px 0px -90px 0px' })
-    document.querySelectorAll('#contact, footer').forEach((el) => observer.observe(el))
+    const observer = new IntersectionObserver(([e]) => (away = !e.isIntersecting), { rootMargin: '-60% 0px 0px' })
+    observer.observe(document.querySelector('#home'))
     return () => observer.disconnect()
   })
 </script>
@@ -45,7 +41,7 @@
 </nav>
 
 <style>
-  .dock { position: fixed; z-index: 40; left: 50%; bottom: .7rem; display: none; align-items: flex-end; gap: .55rem; height: 4.3rem; padding: .5rem .65rem; border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent); border-radius: 24px; background: color-mix(in srgb, var(--surface) 52%, transparent); backdrop-filter: blur(28px) saturate(1.9); -webkit-backdrop-filter: blur(28px) saturate(1.9); box-shadow: var(--lip), 0 2px 6px rgba(0, 0, 0, .1), 0 24px 50px -14px rgba(0, 0, 0, .42); translate: -50% 0; transition: translate .55s var(--smooth), opacity .3s; animation: dock-in .9s var(--spring) .35s both; }
+  .dock { position: fixed; z-index: 40; left: 50%; bottom: .7rem; display: none; align-items: flex-end; gap: .55rem; height: 4.3rem; padding: .5rem .65rem; border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent); border-radius: 24px; background: color-mix(in srgb, var(--surface) 52%, transparent); backdrop-filter: blur(28px) saturate(1.9); -webkit-backdrop-filter: blur(28px) saturate(1.9); box-shadow: var(--lip), 0 10px 30px -14px rgba(11, 37, 69, .28); translate: -50% 0; transition: translate .55s var(--smooth), opacity .3s; animation: dock-in .9s var(--spring) .35s both; }
   @keyframes dock-in { from { transform: translateY(130%); } }
   .away { translate: -50% 135%; opacity: 0; }
   .item { --grow: 0; --size: calc(3.2rem + var(--grow) * 1.75rem); position: relative; display: block; width: var(--size); height: var(--size); font-size: calc(var(--size) * .44); transition: width .4s var(--spring), height .4s var(--spring), font-size .4s var(--spring); }

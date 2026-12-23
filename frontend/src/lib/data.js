@@ -22,19 +22,19 @@ export const chosen = writable(null)
 export const topic = writable('')
 
 export const services = [
-  { icon: 'fa-headset', title: 'ICT Service Management', slug: 'ict-service-management', short: 'ICT support', desc: 'Helpdesk, ticketing, SLAs, asset and knowledge management — one platform that keeps your whole organisation supported.' },
-  { icon: 'fa-shield-halved', title: 'Cybersecurity', slug: 'cybersecurity', short: 'Cybersecurity', desc: 'Threat monitoring, firewall and traffic analysis, security operations and audits that keep your systems and data safe.' },
-  { icon: 'fa-diagram-project', title: 'Workflows/ERPs', slug: 'workflows', short: 'Workflows/ERPs', desc: 'Health, engineering, schools, purchasing, deliveries, HR or finance: pick your kind of work and see the system we would build around it.' },
-  { icon: 'fa-network-wired', title: 'Network & Infrastructure', slug: 'network', short: 'Network', desc: 'Live monitoring of switches, servers, firewalls and UPS, with instant alerts and infrastructure health dashboards.' },
-  { icon: 'fa-code', title: 'Software Development', slug: 'software', short: 'Software', desc: 'Web, mobile and desktop applications, and the APIs behind them — ready-made, plug-and-play products delivered fast and built to scale.' },
-  { icon: 'fa-chart-line', title: 'Reports & Command Centre', slug: 'command-centre', short: 'Command centre', desc: 'Evidence-based dashboards for planning, budgeting and governance, with a single command view of operations.' }
+  { icon: 'fa-headset', title: 'ICT Service Management', slug: 'ict-service-management', brief: 'One helpdesk for every request, asset and deadline.', short: 'ICT support', desc: 'Helpdesk, ticketing, SLAs, asset and knowledge management — one platform that keeps your whole organisation supported.' },
+  { icon: 'fa-shield-halved', title: 'Cybersecurity', slug: 'cybersecurity', brief: 'Monitoring, firewalls and audits that keep your data safe.', short: 'Cybersecurity', desc: 'Threat monitoring, firewall and traffic analysis, security operations and audits that keep your systems and data safe.' },
+  { icon: 'fa-diagram-project', title: 'Workflows/ERPs', slug: 'workflows', brief: 'Hospital, school, HR or finance: your work, in one system.', short: 'Workflows/ERPs', desc: 'Health, engineering, schools, purchasing, deliveries, HR or finance: pick your kind of work and see the system we would build around it.' },
+  { icon: 'fa-network-wired', title: 'Network & Infrastructure', slug: 'network', brief: 'Switches, servers and power, watched live with instant alerts.', short: 'Network', desc: 'Live monitoring of switches, servers, firewalls and UPS, with instant alerts and infrastructure health dashboards.' },
+  { icon: 'fa-code', title: 'Software Development', slug: 'software', brief: 'Web, mobile and desktop apps, delivered fast and built to grow.', short: 'Software', desc: 'Web, mobile and desktop applications, and the APIs behind them — ready-made, plug-and-play products delivered fast and built to scale.' },
+  { icon: 'fa-chart-line', title: 'Reports & Command Centre', slug: 'command-centre', brief: 'Your whole operation, on one screen.', short: 'Command centre', desc: 'Evidence-based dashboards for planning, budgeting and governance, with a single command view of operations.' }
 ]
 
 export const whyUs = [
-  { icon: 'fa-box-open', title: 'Ready-made & plug-and-play', desc: 'Finished products, not endless development. You see a working system before you commit.' },
-  { icon: 'fa-lock', title: 'Security-first by design', desc: 'Every system is built with security and data protection at its core, not bolted on afterwards.' },
-  { icon: 'fa-location-dot', title: 'Local Nairobi support', desc: 'On-the-ground teams who understand your environment and respond fast when you need them.' },
-  { icon: 'fa-gauge-high', title: 'Live in weeks, not years', desc: 'Rapid, well-governed rollouts — most platforms are fully live across an organisation in about six weeks.' }
+  { icon: 'fa-box-open', title: 'Ready-made & plug-and-play', desc: 'A finished product you can see working before you commit.' },
+  { icon: 'fa-lock', title: 'Security-first by design', desc: 'Data protection is part of the design, not added afterwards.' },
+  { icon: 'fa-location-dot', title: 'Local Nairobi support', desc: 'People nearby who know your environment and respond fast.' },
+  { icon: 'fa-gauge-high', title: 'Live in weeks, not years', desc: 'Most platforms are live across an organisation in about six weeks.' }
 ]
 
 export const stats = [

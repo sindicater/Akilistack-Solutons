@@ -2,7 +2,7 @@
   import { contact, topic } from './data.js'
 </script>
 
-<section class="surface-base pb-20 pt-10 lg:pb-28 lg:pt-14" aria-labelledby="custom-title">
+<section aria-labelledby="custom-title">
   <div class="wrap">
     <div class="panel relative overflow-hidden px-6 py-12 sm:px-12 lg:px-16 lg:py-16" data-reveal>
       <svg class="hexes pointer-events-none absolute" viewBox="0 0 420 360" aria-hidden="true">
@@ -12,7 +12,7 @@
       </svg>
       <div class="relative max-w-2xl">
         <h2 id="custom-title" class="title">Custom solutions for custom problems</h2>
-        <p class="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">We design and build bespoke systems, integrations, dashboards and automations, shaped around exactly how your organisation works.</p>
+        <p class="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">If it does not exist yet, we build it around the way you work.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="#contact" class="btn light" on:click={() => topic.set('Custom build')}>Request a custom build <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href={contact.whatsapp} target="_blank" rel="noreferrer" class="btn outline-light"><i class="fa-brands fa-whatsapp !text-lg" aria-hidden="true"></i> Chat on WhatsApp</a>
@@ -23,7 +23,7 @@
 </section>
 
 <style>
-  .panel { border-radius: 28px; background: radial-gradient(50% 90% at 100% 0%, #13a89e, transparent 75%), radial-gradient(55% 100% at 78% 110%, #2f6fe0, transparent 75%), radial-gradient(40% 80% at 40% 120%, #6d4fd0, transparent 75%), #0b2545; color: #fff; box-shadow: var(--lip), 0 30px 60px -30px rgba(11, 37, 69, .6); }
+  .panel { border-radius: 24px; background: radial-gradient(60% 120% at 100% 0%, #0c7c75, transparent 75%), #0b2545; color: #fff; }
   .hexes { right: -20px; top: 50%; width: 420px; overflow: visible; transform: translateY(-50%); fill: none; stroke: #fff; stroke-width: 1.5; opacity: .22; }
   .light { background: #fff; color: #0b2545; }
   .light:hover { background: #dff3f1; }
